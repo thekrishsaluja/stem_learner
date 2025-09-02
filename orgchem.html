@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Organic Chemistry — Key Concepts</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Page-specific tweaks */
+    .lesson { margin-bottom: 20px; }
+    .lesson h3 { margin-top: 0; }
+    .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+    .col { flex:1 1 320px; min-width:280px; }
+    .small { color:var(--muted); font-size:13px; }
+    .resonance-svg { width:100%; height:160px; display:block; background:#fff; border-radius:8px; padding:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); }
+    .control-row { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+    .badge { background:#eef2ff; color:var(--accent-dark); padding:6px 8px; border-radius:6px; font-weight:600; font-size:13px; }
+    .result { margin-top:8px; font-weight:600; }
+    .notice { font-size:13px; color:#374151; background:#fffbea; padding:8px; border-radius:8px; border:1px solid #f3e8b3; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Organic Chemistry — Core Concepts</h1>
+    <p class="tagline">Hybridization, resonance, acidity, and stereochemistry — interactive demos to explore foundations.</p>
+  </header>
+
+  <main class="container">
+    <div class="content">
+      <!-- Hybridization -->
+      <section class="lesson" id="hyb">
+        <h2>Hybridization & Orbital Geometry</h2>
+        <p class="small">Understand how carbon's bonding changes with <strong>sp, sp<sup>2</sup>, sp<sup>3</sup></strong> hybridization and how geometry follows: linear (180°), trigonal planar (120°), tetrahedral (109.5°).</p>
+
+        <div class="row">
+          <div class="col">
+            <div id="hyb3d" class="demo-canvas">Loading 3D hybridization demo…</div>
+            <div class="control-row">
+              <label class="small">Choose hybridization:
+                <select id="hybSelect">
+                  <option value="sp3">sp³ (tetrahedral)</option>
+                  <option value="sp2">sp² (trigonal planar)</option>
+                  <option value="sp">sp (linear)</option>
+                </select>
+              </label>
+              <button id="hybToggleOrbit" class="btn btn-ghost">Toggle Orbit</button>
+            </div>
+            <p class="small">Tip: rotate the model to see orbital lobes and bond angles.</p>
+          </div>
+
+          <div class="col">
+            <h3>Quick notes</h3>
+            <ul>
+              <li><strong>sp³</strong>: four sigma bonds, tetrahedral, 109.5°</li>
+              <li><strong>sp²</strong>: one π bond + two sigma, planar, 120°</li>
+              <li><strong>sp</strong>: two π bonds (triple bond) or two double bonds, linear, 180°</li>
+            </ul>
+            <div class="notice">The 3D view is schematic — orbital sizes/colors are illustrative to teach geometry and orientation.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- Resonance -->
+      <section class="lesson" id="res">
+        <h2>Resonance & Electron Delocalization</h2>
+        <p class="small">Resonance is plural Lewis structures that represent a delocalized electronic distribution. The real molecule is a weighted hybrid of its resonance forms.</p>
+
+        <div class="row">
+          <div class="col">
+            <svg id="resSVG" class="resonance-svg" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid meet">
+              <!-- We'll populate via JS -->
+            </svg>
+            <div class="control-row">
+              <button id="resPrev" class="btn btn-ghost">Prev</button>
+              <button id="resNext" class="btn">Next</button>
+              <label class="small">Animate
+                <input id="resAnimate" type="checkbox" checked />
+              </label>
+            </div>
+            <p class="small">Click Next/Prev to step through resonance contributors. Animation will show electron movement arrows when available.</p>
+          </div>
+
+          <div class="col">
+            <h3>Example: Conjugated Carbonyl</h3>
+            <p>We show resonance for an α,β-unsaturated carbonyl (simplified). Notice how π electrons shift and charge separates — resonance stabilizes the system.</p>
+            <ul>
+              <li>Resonance arrows show electron movement (curved arrows).</li>
+              <li>Resonance contributors with more octet-complete atoms and less charge are weighted higher.</li>
+            </ul>
+            <div class="small result" id="resWeight">Contributor weight: —</div>
+          </div>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- Acidity -->
+      <section class="lesson" id="acid">
+        <h2>Acidity & pK<sub>a</sub> (Heuristics)</h2>
+        <p class="small">Why is one proton more acidic than another? Factors: electronegativity, resonance stabilization of the conjugate base, and inductive effects.</p>
+
+        <div class="row">
+          <div class="col">
+            <div class="control-row">
+              <label class="small">Choose a base scaffold:
+                <select id="acidScaffold">
+                  <option value="acetic">Acetic acid (–COOH)</option>
+                  <option value="benzoic">Benzoic acid (Ar–COOH)</option>
+                  <option value="phenol">Phenol (Ar–OH)</option>
+                  <option value="alkane">Alkane (–CH₃)</option>
+                </select>
+              </label>
+              <label class="small">Substituent (para):
+                <select id="acidSub">
+                  <option value="H">—H (none)</option>
+                  <option value="NO2">—NO₂ (EWG)</option>
+                  <option value="Cl">—Cl (EWG weak)</option>
+                  <option value="OMe">—OMe (EDG)</option>
+                </select>
+              </label>
+              <button id="acidCalc" class="btn">Estimate pK<sub>a</sub></button>
+            </div>
+
+            <div class="small result" id="acidResult">Estimated pK<sub>a</sub>: —</div>
+            <p class="small">This is a teaching heuristic — real pK<sub>a</sub> depends on solvent and substituent position. Use this to build intuition.</p>
+          </div>
+
+          <div class="col">
+            <h3>Why substituents matter</h3>
+            <ul>
+              <li><strong>Electron-withdrawing groups (EWGs)</strong> stabilize the conjugate base → stronger acid (lower pK<sub>a</sub>).</li>
+              <li><strong>Electron-donating groups (EDGs)</strong> destabilize conjugate base → weaker acid (higher pK<sub>a</sub>).</li>
+            </ul>
+            <div class="notice">You can expand this to show resonance maps of the conjugate base to visually show stabilization.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- Stereochemistry -->
+      <section class="lesson" id="stereo">
+        <h2>Stereochemistry & Chirality</h2>
+        <p class="small">Chirality arises when a carbon has four different substituents. We'll show a 3D chiral center and let you flip to its mirror (enantiomer).</p>
+
+        <div class="row">
+          <div class="col">
+            <div id="chiralDemo" class="demo-canvas">Loading stereochemistry viewer…</div>
+            <div class="control-row">
+              <button id="toggleMirror" class="btn btn-ghost">Show Mirror</button>
+              <label class="small">Label visibility
+                <input id="showLabels" type="checkbox" checked />
+              </label>
+            </div>
+            <p class="small">Rotate to inspect substituent arrangement. The mirror shows the enantiomer — if it cannot be rotated to match, it's chiral.</p>
+          </div>
+
+          <div class="col">
+            <h3>R/S Assignment (concept)</h3>
+            <ol>
+              <li>Assign priority (highest atomic number = highest priority).</li>
+              <li>Orient lowest-priority group away from you.</li>
+              <li>Trace 1→2→3: clockwise = R, counterclockwise = S.</li>
+            </ol>
+            <p class="small">This viewer is illustrative — automatic R/S calculation can be added but requires canonical ordering & stereochemistry code.</p>
+          </div>
+        </div>
+      </section>
+
+      <p style="text-align:center"><a href="index.html">⬅ Back to Home</a></p>
+    </div>
+  </main>
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Inline page-specific JS (keeps file self-contained) -->
+  <script>
+  /***********************
+   * Utility & helpers
+   ***********************/
+  function makeRenderer(container, height=360){
+    const w = container.clientWidth;
+    const h = height;
+    const renderer = new THREE.WebGLRenderer({antialias:true});
+    renderer.setSize(w,h);
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+    return {renderer,w,h};
+  }
+
+  /*******************************
+   * HYBRIDIZATION 3D (schematic)
+   *******************************/
+  (function(){
+    const container = document.getElementById('hyb3d');
+    const {renderer, w, h} = makeRenderer(container, 360);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf7fafc);
+    const camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 1000); camera.position.set(3,2,6);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dl = new THREE.DirectionalLight(0xffffff,0.7); dl.position.set(5,5,5); scene.add(dl);
+
+    // basic atom material
+    const carbonMat = new THREE.MeshStandardMaterial({color:0x222222});
+    const orbMat = new THREE.MeshStandardMaterial({color:0x60a5fa, transparent:true, opacity:0.55, side: THREE.DoubleSide});
+
+    // central carbon
+    const cSphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), carbonMat);
+    scene.add(cSphere);
+
+    // orbitals group
+    const orbitGroup = new THREE.Group(); scene.add(orbitGroup);
+
+    // bonds group
+    const bondsGroup = new THREE.Group(); scene.add(bondsGroup);
+
+    function makeOrbital(angle, tilt, radiusX=0.9, radiusY=0.55){
+      const geom = new THREE.SphereGeometry(1, 32, 32);
+      // use scale to turn into lobe-like shape
+      const mesh = new THREE.Mesh(geom, orbMat);
+      mesh.scale.set(radiusX, radiusY, 0.5);
+      mesh.rotation.set(tilt*Math.PI/180, angle*Math.PI/180, 0);
+      return mesh;
+    }
+
+    function makeBond(dirVec){
+      const len = dirVec.length();
+      const geom = new THREE.CylinderGeometry(0.08,0.08,len,12);
+      const mat = new THREE.MeshStandardMaterial({color:0xbdbdbd});
+      const mesh = new THREE.Mesh(geom, mat);
+      const mid = dirVec.clone().multiplyScalar(0.5);
+      mesh.position.copy(mid);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dirVec.clone().normalize());
+      return mesh;
+    }
+
+    function clearGroups(){
+      orbitGroup.children.slice().forEach(c=>orbitGroup.remove(c));
+      bondsGroup.children.slice().forEach(c=>bondsGroup.remove(c));
+    }
+
+    function setHybrid(h){
+      clearGroups();
+      if(h === 'sp3'){
+        // tetrahedral: 4 orbitals roughly to corners
+        const corners = [
+          new THREE.Vector3(1,1,1).normalize().multiplyScalar(1.6),
+          new THREE.Vector3(-1,-1,1).normalize().multiplyScalar(1.6),
+          new THREE.Vector3(-1,1,-1).normalize().multiplyScalar(1.6),
+          new THREE.Vector3(1,-1,-1).normalize().multiplyScalar(1.6)
+        ];
+        corners.forEach(vec=>{
+          const orb = makeOrbital(0,0,0.9,0.55); orb.position.copy(vec.multiplyScalar(0.65)); orbitGroup.add(orb);
+          bondsGroup.add(makeBond(vec));
+        });
+      } else if(h === 'sp2'){
+        // trigonal planar: three lobes in plane + one p orbital perpendicular
+        const angs = [0, 120, 240];
+        angs.forEach(a=>{
+          const rad = a*Math.PI/180;
+          const v = new THREE.Vector3(Math.cos(rad)*1.4, 0, Math.sin(rad)*1.4);
+          const orb = makeOrbital(a, 0, 0.85, 0.5); orb.position.copy(v.multiplyScalar(0.65)); orbitGroup.add(orb);
+          bondsGroup.add(makeBond(v));
+        });
+        // p orbital
+        const p = makeOrbital(0, 90, 0.45, 1.1); p.position.set(0, 0.9, 0); orbitGroup.add(p);
+      } else { // sp
+        // linear: two big lobes opposite + two small p-orbitals sideways (informative)
+        const v1 = new THREE.Vector3(1.6,0,0);
+        const v2 = new THREE.Vector3(-1.6,0,0);
+        const orb1 = makeOrbital(0,0,1.2,0.7); orb1.position.copy(v1.multiplyScalar(0.6)); orbitGroup.add(orb1);
+        const orb2 = makeOrbital(180,0,1.2,0.7); orb2.position.copy(v2.multiplyScalar(0.6)); orbitGroup.add(orb2);
+        bondsGroup.add(makeBond(v1)); bondsGroup.add(makeBond(v2));
+      }
+    }
+
+    // orbit controls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.update();
+
+    function animate(){ requestAnimationFrame(animate); renderer.render(scene, camera); }
+    animate();
+
+    // initial
+    setHybrid('sp3');
+
+    // UI
+    document.getElementById('hybSelect').addEventListener('change', (e)=> setHybrid(e.target.value));
+    document.getElementById('hybToggleOrbit').addEventListener('click', ()=>{
+      controls.enabled = !controls.enabled;
+      document.getElementById('hybToggleOrbit').textContent = controls.enabled ? 'Disable Orbit' : 'Enable Orbit';
+    });
+
+    window.addEventListener('resize', ()=> {
+      const w2 = container.clientWidth; renderer.setSize(w2, 360); camera.aspect = w2/360; camera.updateProjectionMatrix();
+    });
+  })();
+
+  /********************************
+   * RESONANCE — SVG animator
+   ********************************/
+  (function(){
+    const svg = document.getElementById('resSVG');
+    // We'll present two or three simplified resonance contributors for a conjugated carbonyl-like system.
+    // For pedagogy we keep the drawings schematic (boxes = pi bonds, arrows = curved arrows).
+    const forms = [
+      { html: `
+        <g transform="translate(70,50)">
+          <text x="0" y="0" font-family="sans-serif" font-size="14">Form A</text>
+          <g transform="translate(0,20)">
+            <rect x="0" y="0" width="160" height="40" rx="6" fill="#fff" stroke="#e5e7eb"/>
+            <text x="10" y="18" font-family="monospace" font-size="14">C=C–C=O</text>
+            <circle cx="130" cy="20" r="8" fill="#ff2d55"/>
+            <text x="124" y="25" font-size="11" fill="#fff">δ+</text>
+            <!-- dotted arrows placeholder -->
+          </g>
+        </g>` },
+      { html: `
+        <g transform="translate(270,50)">
+          <text x="0" y="0" font-family="sans-serif" font-size="14">Form B</text>
+          <g transform="translate(0,20)">
+            <rect x="0" y="0" width="160" height="40" rx="6" fill="#fff" stroke="#e5e7eb"/>
+            <text x="10" y="18" font-family="monospace" font-size="14">C–C=C–O⁻</text>
+            <circle cx="130" cy="20" r="8" fill="#2563eb"/>
+            <text x="126" y="25" font-size="11" fill="#fff">–</text>
+          </g>
+        </g>` },
+      { html: `
+        <g transform="translate(470,50)">
+          <text x="0" y="0" font-family="sans-serif" font-size="14">Form C</text>
+          <g transform="translate(0,20)">
+            <rect x="0" y="0" width="160" height="40" rx="6" fill="#fff" stroke="#e5e7eb"/>
+            <text x="10" y="18" font-family="monospace" font-size="14">C⁺–C=C–O⁻</text>
+            <circle cx="12" cy="20" r="8" fill="#ff2d55"/><text x="6" y="25" font-size="11" fill="#fff">+</text>
+            <circle cx="130" cy="20" r="8" fill="#2563eb"/><text x="126" y="25" font-size="11" fill="#fff">–</text>
+          </g>
+        </g>` }
+    ];
+
+    let idx = 0, animOn = true;
+    function renderForm(i){
+      svg.innerHTML = '';
+      // background guide
+      const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      bg.setAttribute('x','0'); bg.setAttribute('y','0'); bg.setAttribute('width','800'); bg.setAttribute('height','200'); bg.setAttribute('fill','#f8fafc');
+      svg.appendChild(bg);
+      // append forms up to i (for comparison)
+      for(let k=0;k<forms.length;k++){
+        const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.innerHTML = forms[k].html;
+        if(k===i){
+          // highlight
+          const hl = document.createElementNS('http://www.w3.org/2000/svg','rect');
+          // not necessary; use CSS inlined
+        }
+        svg.appendChild(g);
+      }
+      // arrows (simple curved arrows) shown only when animate = true
+      if(animOn){
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg','path');
+        arrow.setAttribute('d','M170 90 C200 40, 320 40, 350 90');
+        arrow.setAttribute('stroke','#111827'); arrow.setAttribute('stroke-width','2'); arrow.setAttribute('fill','none'); arrow.setAttribute('marker-end','url(#arrowhead)');
+        svg.appendChild(arrow);
+        // define arrowhead
+        const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+        defs.innerHTML = `<marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#111827"/></marker>`;
+        svg.appendChild(defs);
+      }
+
+      // update weight text
+      const weights = ['0.6 (major)','0.3 (minor)','0.1 (minor)'];
+      document.getElementById('resWeight').textContent = 'Contributor weight approx: ' + weights[i];
+    }
+
+    document.getElementById('resNext').addEventListener('click', ()=>{ idx = (idx+1)%forms.length; renderForm(idx); });
+    document.getElementById('resPrev').addEventListener('click', ()=>{ idx = (idx-1+forms.length)%forms.length; renderForm(idx); });
+    const animBox = document.getElementById('resAnimate'); animBox.addEventListener('change', ()=>{ animOn = animBox.checked; renderForm(idx); });
+
+    // auto-cycle
+    let auto = setInterval(()=>{ if(animOn){ idx = (idx+1)%forms.length; renderForm(idx); } }, 4000);
+    svg.addEventListener('mouseenter', ()=>clearInterval(auto));
+    svg.addEventListener('mouseleave', ()=>{ auto = setInterval(()=>{ if(animOn){ idx = (idx+1)%forms.length; renderForm(idx); } }, 4000); });
+
+    renderForm(0);
+  })();
+
+  /********************************
+   * ACIDITY heuristic explorer
+   ********************************/
+  (function(){
+    // key: scaffold -> baseline pKa (approx, in water)
+    const baseline = {
+      acetic: 4.76,
+      benzoic: 4.20,
+      phenol: 10.0,
+      alkane: 50
+    };
+    // substituent effect approximations (para) — rough values: negative => stronger acid
+    const substituentEffect = {
+      H: 0,
+      NO2: -1.5,
+      Cl: -0.3,
+      OMe: +0.4
+    };
+
+    const scaffoldEl = document.getElementById('acidScaffold');
+    const subEl = document.getElementById('acidSub');
+    const calcBtn = document.getElementById('acidCalc');
+    const out = document.getElementById('acidResult');
+
+    function estimate(){
+      const sc = scaffoldEl.value;
+      const sub = subEl.value;
+      let pka = baseline[sc];
+      // for benzoic and phenol, para substituent applies; for acetic, substituent on alpha is less common — approximate.
+      pka = pka + (substituentEffect[sub] || 0);
+      // show explanation
+      let expl = `Baseline pK\u209A for ${sc === 'acetic' ? 'acetic acid' : sc} = ${baseline[sc]}; substituent effect ${sub} = ${substituentEffect[sub] || 0}`;
+      out.innerHTML = `Estimated pK<sub>a</sub>: <strong>${pka.toFixed(2)}</strong><div class="small">${expl}</div>`;
+    }
+
+    calcBtn.addEventListener('click', estimate);
+    // initial
+    estimate();
+  })();
+
+  /********************************
+   * STEREOCHEMISTRY 3D (chiral center)
+   ********************************/
+  (function(){
+    const container = document.getElementById('chiralDemo');
+    const {renderer, w, h} = makeRenderer(container, 360);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf7fafc);
+    const camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 1000); camera.position.set(3,2,6);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7)); scene.add(new THREE.DirectionalLight(0xffffff, 0.7).position.set(5,5,5));
+
+    const Cmat = new THREE.MeshStandardMaterial({color:0x111827});
+    const Hmat = new THREE.MeshStandardMaterial({color:0xffffff});
+    const Omat = new THREE.MeshStandardMaterial({color:0xff2d55});
+    const Nmat = new THREE.MeshStandardMaterial({color:0x60a5fa});
+    const Clmat = new THREE.MeshStandardMaterial({color:0x9ca3af});
+
+    // central carbon
+    const C = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 28), Cmat); scene.add(C);
+
+    // substituents positions: we put four different substituents to create chirality
+    const subsGroup = new THREE.Group(); scene.add(subsGroup);
+
+    function addSub(label, pos, material, radius=0.28){
+      const a = new THREE.Mesh(new THREE.SphereGeometry(radius,24,24), material);
+      a.position.copy(pos);
+      // small label
+      const sprite = makeTextSprite(label);
+      sprite.position.copy(pos.clone().multiplyScalar(1.15)).add(new THREE.Vector3(0.18,0.18,0));
+      subsGroup.add(a); subsGroup.add(sprite);
+      // bond
+      const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,pos.length(),8), new THREE.MeshStandardMaterial({color:0xbdbdbd}));
+      bond.position.copy(pos.clone().multiplyScalar(0.5));
+      bond.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), pos.clone().normalize());
+      subsGroup.add(bond);
+    }
+
+    function makeTextSprite(text){
+      const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 64;
+      const ctx = canvas.getContext('2d'); ctx.fillStyle = 'rgba(17,24,39,1)'; ctx.font = '28px sans-serif'; ctx.textAlign='center'; ctx.fillText(text,128,40);
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({map:tex, transparent:true});
+      return new THREE.Sprite(mat);
+    }
+
+    function buildChiral(mirror=false){
+      // clear
+      subsGroup.children.slice().forEach(c=>subsGroup.remove(c));
+      // positions chosen to be asymmetric
+      let p1 = new THREE.Vector3(1.2, 0.4, 0.2); // substituent A
+      let p2 = new THREE.Vector3(-0.9, 1.0, -0.1); // B
+      let p3 = new THREE.Vector3(-0.9, -0.6, 0.9); // C
+      let p4 = new THREE.Vector3(0.6, -1.0, -0.9); // D (implicit H maybe)
+      if(mirror){
+        p1.x *= -1; p2.x *= -1; p3.x *= -1; p4.x *= -1;
+      }
+      addSub('OH', p1, Omat, 0.3);
+      addSub('Cl', p2, Clmat, 0.33);
+      addSub('NH2', p3, Nmat, 0.32);
+      addSub('H', p4, Hmat, 0.2);
+    }
+
+    // controls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.update();
+
+    buildChiral(false);
+    function animate(){ requestAnimationFrame(animate); renderer.render(scene,camera); }
+    animate();
+
+    let mirrorOn = false;
+    document.getElementById('toggleMirror').addEventListener('click', ()=>{
+      mirrorOn = !mirrorOn;
+      buildChiral(mirrorOn);
+      document.getElementById('toggleMirror').textContent = mirrorOn ? 'Hide Mirror' : 'Show Mirror';
+    });
+
+    document.getElementById('showLabels').addEventListener('change', (e)=>{
+      const visible = e.target.checked;
+      subsGroup.children.forEach(ch=>{
+        if(ch.type === 'Sprite') ch.visible = visible;
+      });
+    });
+
+    window.addEventListener('resize', ()=>{ const w2 = container.clientWidth; renderer.setSize(w2, 360); camera.aspect = w2/360; camera.updateProjectionMatrix(); });
+  })();
+
+  </script>
+</body>
+</html>
