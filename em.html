@@ -1,198 +1,465 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Electromagnetism Learning</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background: #f5f7fa;
-      color: #333;
+    :root {
+      --indigo: #1e3a8a;
+      --bg: #f5f7fa;
+      --ink: #333;
+      --panel: #fff;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --good: #16a34a;
+      --warn: #b45309;
     }
-    header {
-      background: #1e3a8a;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-    nav {
-      margin: 10px;
-      text-align: center;
-    }
-    nav a {
-      margin: 0 15px;
-      text-decoration: none;
-      color: #1e3a8a;
-      font-weight: bold;
-    }
-    .content {
-      max-width: 900px;
-      margin: auto;
-      padding: 20px;
-    }
-    section {
-      margin-bottom: 40px;
-    }
-    h2 {
-      color: #1e3a8a;
-    }
-    .demo {
-      background: white;
-      border: 1px solid #ddd;
-      border-radius: 10px;
-      padding: 15px;
-      margin-top: 15px;
-      text-align: center;
-    }
-    canvas {
-      border: 1px solid #aaa;
-      margin-top: 10px;
-    }
-    button, input[type=range] {
-      margin: 10px;
-    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+    header { background: var(--indigo); color: #fff; padding: 20px; text-align: center; }
+    nav { margin: 10px; text-align: center; }
+    nav a { margin: 0 12px; text-decoration: none; color: var(--indigo); font-weight: 700; }
+    .content { max-width: 1100px; margin: auto; padding: 20px; }
+    section { margin-bottom: 44px; }
+    h2 { color: var(--indigo); margin-bottom: 8px; }
+    p.small { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    .demo { background: var(--panel); border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .demo-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .demo-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .chip { background: #eef2ff; color: var(--indigo); padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    label span { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    button, input[type=range], select { margin: 4px 6px 4px 0; }
+    button { background: var(--indigo); border: none; color: #fff; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+    button.ghost { background: #e5e7eb; color: #111; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    canvas { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; display: block; }
+    .readout { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: #111; background: #f9fafb; border: 1px solid #e5e7eb; padding: 6px 8px; border-radius: 6px; }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 960px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    ul { margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
     <h1>Electromagnetism Interactive Learning</h1>
+    <p class="small">Drag, slide, and toggle to build intuition about fields, forces, and flux.</p>
   </header>
   <nav>
     <a href="index.html">Home</a>
     <a href="orgchem.html">Organic Chemistry</a>
     <a href="em.html">Electromagnetism</a>
   </nav>
+
   <div class="content">
     <section>
-      <h2>1. Coulomb’s Law</h2>
-      <p>Coulomb’s Law describes the electric force between two charges:</p>
-      <p><b>F = k * q<sub>1</sub> * q<sub>2</sub> / r²</b></p>
+      <h2>1) Coulomb’s Law — Force between charges</h2>
+      <p>F = k q₁ q₂ / r² along the line connecting the charges. Drag the charges and adjust their values to see the force update live.</p>
       <div class="demo">
-        <p>Drag charges and see force lines update:</p>
-        <canvas id="coulombCanvas" width="400" height="300"></canvas>
+        <div class="demo-controls">
+          <label>q₁ (C): <input id="q1Slider" type="range" min="-5" max="5" step="0.1" value="2"><span id="q1Val">2.0 C</span></label>
+          <label>q₂ (C): <input id="q2Slider" type="range" min="-5" max="5" step="0.1" value="-2"><span id="q2Val">-2.0 C</span></label>
+          <span class="chip" id="forceReadout">r = — m, |F| = — N</span>
+          <button class="ghost" id="resetCoulomb">Reset positions</button>
+        </div>
+        <canvas id="coulombCanvas" width="520" height="360"></canvas>
+        <p class="small">Tip: Drag a charge. Red = positive, Blue = negative. Arrows show force on each charge (equal and opposite).</p>
       </div>
     </section>
 
     <section>
-      <h2>2. Electric Fields</h2>
-      <p>The electric field at a point is the force per unit charge. Field lines show the direction and strength.</p>
+      <h2>2) Electric Field — Vector field from charges</h2>
+      <p>The electric field at a point is the force per unit positive charge: E = Σ k q (r̂ / r²). The arrows below are computed from the same charges you set above.</p>
       <div class="demo">
-        <p>Toggle field visualization:</p>
-        <button onclick="drawField()">Show Field Lines</button>
-        <canvas id="fieldCanvas" width="400" height="300"></canvas>
+        <div class="demo-controls">
+          <label>Density: <input id="fieldDensity" type="range" min="20" max="60" step="5" value="40"><span id="fieldDensityVal">40 px</span></label>
+          <label><input id="fieldNormalize" type="checkbox" checked> <span>Normalize arrow lengths</span></label>
+          <button class="ghost" id="fieldRedraw">Redraw</button>
+        </div>
+        <canvas id="fieldCanvas" width="520" height="360"></canvas>
+        <p class="small">Green arrows indicate direction of E. Length indicates strength (or constant length if normalized).</p>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div>
+        <h2>3) Magnetic Field — Straight current-carrying wire</h2>
+        <p>B around a long straight wire: |B| = μ₀ I / (2πr), direction given by right‑hand rule.</p>
+        <div class="demo">
+          <div class="demo-controls">
+            <label>Current I (A): <input id="currentSlider" type="range" min="-10" max="10" step="1" value="5"><span id="currentVal">+5 A</span></label>
+            <label><input id="wireOut" type="checkbox" checked> <span>Wire out of page (•). Uncheck = into page (×)</span></label>
+          </div>
+          <canvas id="magneticCanvas" width="520" height="360"></canvas>
+          <p class="small">Concentric circles represent B. Arrow direction flips with current direction. Intensity grows with |I|.</p>
+        </div>
+      </div>
+
+      <div>
+        <h2>4) Faraday’s Law — Rotating coil in uniform B</h2>
+        <p>Φ = BA cosθ, emf = −N dΦ/dt. Rotate the coil to see flux and the induced emf waveform.</p>
+        <div class="demo">
+          <div class="demo-controls">
+            <label>B (T): <input id="Bslider" type="range" min="0" max="2" step="0.1" value="1"><span id="Bval">1.0 T</span></label>
+            <label>N (turns): <input id="Nslider" type="range" min="1" max="20" step="1" value="5"><span id="Nval">5</span></label>
+            <label>ω (rad/s): <input id="omegaSlider" type="range" min="0" max="10" step="0.5" value="4"><span id="omegaVal">4.0</span></label>
+            <label><input id="autoRotate" type="checkbox" checked> <span>Auto rotate</span></label>
+          </div>
+          <div class="demo-row">
+            <canvas id="faradayCanvas" width="360" height="260" title="Coil view"></canvas>
+            <canvas id="emfCanvas" width="360" height="260" title="Emf vs time"></canvas>
+          </div>
+          <div class="readout" id="faradayReadout">θ = 0.0 rad, Φ = 0.00 Wb, emf = 0.00 V</div>
+          <p class="small">When ω=0 you can click‑drag on the coil to set θ manually.</p>
+        </div>
       </div>
     </section>
 
     <section>
-      <h2>3. Magnetic Fields</h2>
-      <p>Magnetic fields arise from moving charges (currents). Right-hand rule determines direction.</p>
-      <div class="demo">
-        <p>Adjust current to see field strength around a wire:</p>
-        <input type="range" id="currentSlider" min="0" max="10" value="5" oninput="drawMagneticField()">
-        <label id="currentLabel">Current: 5A</label>
-        <canvas id="magneticCanvas" width="400" height="300"></canvas>
-      </div>
-    </section>
-
-    <section>
-      <h2>4. Faraday’s Law</h2>
-      <p>A changing magnetic flux induces an electromotive force (emf). This is the principle behind electric generators.</p>
-      <div class="demo">
-        <p>Rotate coil through magnetic field:</p>
-        <input type="range" id="angleSlider" min="0" max="360" value="0" oninput="drawFaraday()">
-        <label id="angleLabel">Angle: 0°</label>
-        <canvas id="faradayCanvas" width="400" height="300"></canvas>
-      </div>
-    </section>
-
-    <section>
-      <h2>5. Maxwell’s Equations</h2>
-      <p>The four fundamental laws unifying electricity and magnetism:</p>
+      <h2>5) Maxwell’s Equations — The unifying framework</h2>
       <ul>
-        <li>Gauss’s Law (Electric Fields)</li>
-        <li>Gauss’s Law for Magnetism</li>
-        <li>Faraday’s Law</li>
-        <li>Ampère-Maxwell Law</li>
+        <li>Gauss’s Law (Electric): Electric flux through a closed surface equals enclosed charge over ε₀.</li>
+        <li>Gauss’s Law (Magnetic): No magnetic monopoles; net magnetic flux through any closed surface is zero.</li>
+        <li>Faraday’s Law: Changing magnetic flux induces an electric field (emf).</li>
+        <li>Ampère‑Maxwell Law: Magnetic fields arise from currents and changing electric fields.</li>
       </ul>
-      <p>These form the foundation of classical electromagnetism.</p>
+      <p class="small">Together these predict electromagnetic waves traveling at c = 1/√(μ₀ε₀).</p>
     </section>
   </div>
 
   <script>
-    // Coulomb’s Law Demo
-    const coulombCanvas = document.getElementById("coulombCanvas");
-    const cCtx = coulombCanvas.getContext("2d");
-    function drawCoulomb() {
-      cCtx.clearRect(0,0,400,300);
-      cCtx.beginPath();
-      cCtx.arc(120,150,20,0,2*Math.PI);
-      cCtx.fillStyle="red";
-      cCtx.fill();
-      cCtx.beginPath();
-      cCtx.arc(280,150,20,0,2*Math.PI);
-      cCtx.fillStyle="blue";
-      cCtx.fill();
-      cCtx.beginPath();
-      cCtx.moveTo(140,150);
-      cCtx.lineTo(260,150);
-      cCtx.strokeStyle="black";
-      cCtx.stroke();
+    // Shared constants and utilities
+    const k = 8.9875517923e9;  // Coulomb constant (SI). We’ll scale visuals.
+    const μ0 = 4 * Math.PI * 1e-7;
+
+    // ========== 1) Coulomb’s Law (draggable charges) ==========
+    const coulombCanvas = document.getElementById('coulombCanvas');
+    const cctx = coulombCanvas.getContext('2d');
+
+    const q1Slider = document.getElementById('q1Slider');
+    const q2Slider = document.getElementById('q2Slider');
+    const q1Val = document.getElementById('q1Val');
+    const q2Val = document.getElementById('q2Val');
+    const forceReadout = document.getElementById('forceReadout');
+    const resetCoulomb = document.getElementById('resetCoulomb');
+
+    const COUL_W = coulombCanvas.width, COUL_H = coulombCanvas.height;
+    const chargeR = 20;
+
+    // Charges shared with field visualization
+    const charges = [
+      { x: COUL_W*0.35, y: COUL_H*0.5, q: parseFloat(q1Slider.value) },
+      { x: COUL_W*0.65, y: COUL_H*0.5, q: parseFloat(q2Slider.value) }
+    ];
+
+    function setChargeColors(q){
+      return q >= 0 ? '#ef4444' : '#3b82f6'; // red pos, blue neg
     }
+
+    function drawArrow(ctx, x1,y1, x2,y2, color='#111', scaleHead=8){
+      const dx = x2-x1, dy=y2-y1;
+      const len = Math.hypot(dx,dy) || 1;
+      const ux = dx/len, uy=dy/len;
+      const head = scaleHead;
+      ctx.beginPath();
+      ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+      // head
+      ctx.beginPath();
+      ctx.moveTo(x2,y2);
+      ctx.lineTo(x2 - ux*head - uy*head*0.6, y2 - uy*head + ux*head*0.6);
+      ctx.lineTo(x2 - ux*head + uy*head*0.6, y2 - uy*head - ux*head*0.6);
+      ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+
+    function drawCoulomb(){
+      cctx.clearRect(0,0,COUL_W,COUL_H);
+      // draw charges
+      for(const ch of charges){
+        cctx.beginPath();
+        cctx.arc(ch.x, ch.y, chargeR, 0, 2*Math.PI);
+        cctx.fillStyle = setChargeColors(ch.q);
+        cctx.fill();
+        // label
+        cctx.fillStyle = '#fff';
+        cctx.font = 'bold 14px sans-serif';
+        cctx.textAlign = 'center';
+        cctx.textBaseline = 'middle';
+        cctx.fillText((ch.q>=0?'+':'')+ch.q.toFixed(1)+'C', ch.x, ch.y);
+      }
+      // forces
+      const [a,b] = charges;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const r = Math.hypot(dx,dy);
+      if(r > 1){
+        const rhatx = dx/r, rhaty = dy/r;
+        const Fmag = (k * a.q * b.q) / (r*r);
+        // scale to pixels for arrow viz
+        const vizScale = 0.000002; // tuned for canvas size
+        const fx = Fmag * rhatx, fy = Fmag * rhaty;
+        // force on b due to a
+        drawArrow(cctx, b.x, b.y, b.x + fx*vizScale, b.y + fy*vizScale, '#111');
+        // equal/opposite on a
+        drawArrow(cctx, a.x, a.y, a.x - fx*vizScale, a.y - fy*vizScale, '#111');
+        forceReadout.textContent = `r = ${(r/100).toFixed(2)} m, |F| = ${Math.abs(Fmag).toExponential(2)} N`;
+      } else {
+        forceReadout.textContent = 'r = — m, |F| = — N';
+      }
+    }
+
+    // Dragging
+    let dragging = -1;
+    function handleDown(e){
+      const rect = coulombCanvas.getBoundingClientRect();
+      const x = (e.touches? e.touches[0].clientX : e.clientX) - rect.left;
+      const y = (e.touches? e.touches[0].clientY : e.clientY) - rect.top;
+      dragging = charges.findIndex(ch => Math.hypot(ch.x - x, ch.y - y) <= chargeR+4);
+      if(dragging !== -1) e.preventDefault();
+    }
+    function handleMove(e){
+      if(dragging === -1) return;
+      const rect = coulombCanvas.getBoundingClientRect();
+      const x = Math.max(chargeR, Math.min((e.touches? e.touches[0].clientX : e.clientX) - rect.left, COUL_W-chargeR));
+      const y = Math.max(chargeR, Math.min((e.touches? e.touches[0].clientY : e.clientY) - rect.top, COUL_H-chargeR));
+      charges[dragging].x = x; charges[dragging].y = y;
+      drawCoulomb(); drawField();
+    }
+    function handleUp(){ dragging = -1; }
+
+    coulombCanvas.addEventListener('mousedown', handleDown);
+    coulombCanvas.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleUp);
+    coulombCanvas.addEventListener('touchstart', handleDown, {passive:false});
+    coulombCanvas.addEventListener('touchmove', handleMove, {passive:false});
+    window.addEventListener('touchend', handleUp);
+
+    q1Slider.addEventListener('input', ()=>{ charges[0].q = parseFloat(q1Slider.value); q1Val.textContent = charges[0].q.toFixed(1)+' C'; drawCoulomb(); drawField(); });
+    q2Slider.addEventListener('input', ()=>{ charges[1].q = parseFloat(q2Slider.value); q2Val.textContent = charges[1].q.toFixed(1)+' C'; drawCoulomb(); drawField(); });
+    resetCoulomb.addEventListener('click', ()=>{
+      charges[0].x = COUL_W*0.35; charges[0].y = COUL_H*0.5;
+      charges[1].x = COUL_W*0.65; charges[1].y = COUL_H*0.5;
+      drawCoulomb(); drawField();
+    });
+
+    // initial
+    q1Val.textContent = charges[0].q.toFixed(1)+' C';
+    q2Val.textContent = charges[1].q.toFixed(1)+' C';
     drawCoulomb();
 
-    // Electric Field Demo
-    const fieldCanvas = document.getElementById("fieldCanvas");
-    const fCtx = fieldCanvas.getContext("2d");
+    // ========== 2) Electric field from same charges ==========
+    const fieldCanvas = document.getElementById('fieldCanvas');
+    const fctx = fieldCanvas.getContext('2d');
+    const FIELD_W = fieldCanvas.width, FIELD_H = fieldCanvas.height;
+    const fieldDensity = document.getElementById('fieldDensity');
+    const fieldDensityVal = document.getElementById('fieldDensityVal');
+    const fieldNormalize = document.getElementById('fieldNormalize');
+    const fieldRedraw = document.getElementById('fieldRedraw');
+
     function drawField(){
-      fCtx.clearRect(0,0,400,300);
-      for(let x=50;x<400;x+=50){
-        for(let y=50;y<300;y+=50){
-          fCtx.beginPath();
-          fCtx.moveTo(x,y);
-          fCtx.lineTo(x+10,y);
-          fCtx.strokeStyle="green";
-          fCtx.stroke();
+      const step = parseInt(fieldDensity.value,10);
+      fieldDensityVal.textContent = step+' px';
+      fctx.clearRect(0,0,FIELD_W,FIELD_H);
+      // faint charges for context
+      for(const ch of charges){
+        fctx.beginPath();
+        fctx.arc(ch.x/COUL_W*FIELD_W, ch.y/COUL_H*FIELD_H, 6, 0, 2*Math.PI);
+        fctx.fillStyle = setChargeColors(ch.q);
+        fctx.fill();
+      }
+      for(let x = step*0.5; x < FIELD_W; x += step){
+        for(let y = step*0.5; y < FIELD_H; y += step){
+          // map this grid point back to Coulomb coordinates to reuse charges
+          const gx = x / FIELD_W * COUL_W;
+          const gy = y / FIELD_H * COUL_H;
+          let Ex = 0, Ey = 0;
+          for(const ch of charges){
+            const dx = gx - ch.x, dy = gy - ch.y;
+            const r2 = dx*dx + dy*dy;
+            const r = Math.sqrt(r2);
+            if(r < 12) continue;
+            const fac = k * ch.q / (r2 * r); // = k q / r^3
+            Ex += fac * dx;
+            Ey += fac * dy;
+          }
+          // scale to arrow
+          let len = Math.hypot(Ex, Ey);
+          if(len === 0) continue;
+          let scale = 140000; // visual gain
+          let ux = Ex/len, uy = Ey/len;
+          let L = fieldNormalize.checked ? step*0.35 : Math.min(step*0.45, Math.log1p(len)*step*0.08);
+          drawArrow(fctx, x, y, x + ux*L, y + uy*L, '#10b981', 6);
         }
       }
     }
 
-    // Magnetic Field Demo
-    const magneticCanvas = document.getElementById("magneticCanvas");
-    const mCtx = magneticCanvas.getContext("2d");
-    const currentSlider = document.getElementById("currentSlider");
-    const currentLabel = document.getElementById("currentLabel");
+    fieldDensity.addEventListener('input', drawField);
+    fieldNormalize.addEventListener('change', drawField);
+    fieldRedraw.addEventListener('click', drawField);
+    drawField();
+
+    // ========== 3) Magnetic field of a straight wire ==========
+    const magneticCanvas = document.getElementById('magneticCanvas');
+    const mctx = magneticCanvas.getContext('2d');
+    const currentSlider = document.getElementById('currentSlider');
+    const currentVal = document.getElementById('currentVal');
+    const wireOut = document.getElementById('wireOut');
+
     function drawMagneticField(){
-      const current = currentSlider.value;
-      currentLabel.innerText = "Current: "+current+"A";
-      mCtx.clearRect(0,0,400,300);
-      for(let r=30;r<150;r+=30){
-        mCtx.beginPath();
-        mCtx.arc(200,150,r,0,2*Math.PI);
-        mCtx.strokeStyle="blue";
-        mCtx.stroke();
+      const I = parseFloat(currentSlider.value);
+      currentVal.textContent = (I>=0?'+':'')+I+' A';
+      const W = magneticCanvas.width, H = magneticCanvas.height;
+      const cx = W/2, cy = H/2;
+      mctx.clearRect(0,0,W,H);
+
+      // wire symbol
+      mctx.save();
+      mctx.translate(cx, cy);
+      mctx.strokeStyle = '#111';
+      mctx.lineWidth = 2.5;
+      if(wireOut.checked){
+        // dot in circle (out of page)
+        mctx.beginPath(); mctx.arc(0,0,12,0,2*Math.PI); mctx.stroke();
+        mctx.beginPath(); mctx.arc(0,0,3,0,2*Math.PI); mctx.fillStyle = '#111'; mctx.fill();
+      } else {
+        // cross in circle (into page)
+        mctx.beginPath(); mctx.arc(0,0,12,0,2*Math.PI); mctx.stroke();
+        mctx.beginPath(); mctx.moveTo(-7,-7); mctx.lineTo(7,7); mctx.moveTo(-7,7); mctx.lineTo(7,-7); mctx.stroke();
+      }
+      mctx.restore();
+
+      // circles (field lines)
+      const maxR = Math.min(W,H)*0.42;
+      for(let r = maxR*0.25; r <= maxR; r += maxR*0.15){
+        // B magnitude ~ μ0 I / (2π r)
+        const B = μ0 * Math.abs(I) / (2*Math.PI * (r/100)); // scaled
+        const alpha = Math.min(0.1 + B*30, 0.9);
+        mctx.strokeStyle = `rgba(37,99,235,${alpha.toFixed(3)})`;
+        mctx.lineWidth = 2;
+        mctx.beginPath(); mctx.arc(cx, cy, r, 0, 2*Math.PI); mctx.stroke();
+
+        // place arrows around circle to indicate direction
+        const nArrows = 10;
+        for(let kIdx=0; kIdx<nArrows; kIdx++){
+          const theta = (kIdx/nArrows) * 2*Math.PI;
+          // direction: right-hand rule (I out of page => CCW)
+          const dir = (I>=0) === wireOut.checked ? 1 : -1; // CCW if true
+          const t = theta + (dir>0? 0.0 : 0.0);
+          const ax = cx + r * Math.cos(theta);
+          const ay = cy + r * Math.sin(theta);
+          // tangent direction at theta
+          const tx = -Math.sin(theta) * dir, ty = Math.cos(theta) * dir;
+          const L = 12;
+          drawArrow(mctx, ax - tx*L*0.6, ay - ty*L*0.6, ax + tx*L*0.6, ay + ty*L*0.6, '#1f2937', 6);
+        }
       }
     }
+    currentSlider.addEventListener('input', drawMagneticField);
+    wireOut.addEventListener('change', drawMagneticField);
     drawMagneticField();
 
-    // Faraday’s Law Demo
-    const faradayCanvas = document.getElementById("faradayCanvas");
-    const faCtx = faradayCanvas.getContext("2d");
-    const angleSlider = document.getElementById("angleSlider");
-    const angleLabel = document.getElementById("angleLabel");
-    function drawFaraday(){
-      const angle = angleSlider.value;
-      angleLabel.innerText = "Angle: "+angle+"°";
-      faCtx.clearRect(0,0,400,300);
-      faCtx.save();
-      faCtx.translate(200,150);
-      faCtx.rotate(angle*Math.PI/180);
-      faCtx.strokeRect(-50,-30,100,60);
-      faCtx.restore();
+    // ========== 4) Faraday’s Law (rotating coil + emf graph) ==========
+    const faradayCanvas = document.getElementById('faradayCanvas');
+    const faco = faradayCanvas.getContext('2d');
+    const emfCanvas = document.getElementById('emfCanvas');
+    const emfctx = emfCanvas.getContext('2d');
+
+    const Bslider = document.getElementById('Bslider');
+    const Nslider = document.getElementById('Nslider');
+    const omegaSlider = document.getElementById('omegaSlider');
+    const Bval = document.getElementById('Bval');
+    const Nval = document.getElementById('Nval');
+    const omegaVal = document.getElementById('omegaVal');
+    const autoRotate = document.getElementById('autoRotate');
+    const faradayReadout = document.getElementById('faradayReadout');
+
+    let theta = 0;
+    let lastTime = performance.now();
+    const A = 0.01; // coil area (m^2) arbitrary for pedagogy
+    const trace = []; const maxTrace = emfCanvas.width;
+
+    function drawCoil(B, N, ω, dt){
+      // update theta
+      if(autoRotate.checked) theta += ω * dt;
+      // draw coil rectangle rotated
+      const W = faradayCanvas.width, H = faradayCanvas.height;
+      faco.clearRect(0,0,W,H);
+      faco.save();
+      faco.translate(W/2, H/2);
+      faco.rotate(theta);
+      faco.strokeStyle = '#111'; faco.lineWidth = 2;
+      faco.strokeRect(-80,-50,160,100);
+      faco.restore();
+
+      // flux and emf
+      const Φ = B * A * Math.cos(theta);
+      const emf = - N * (-B * A * Math.sin(theta)) * ω; // d/dt (BA cosθ) = -BA sinθ * dθ/dt
+      faradayReadout.textContent = `θ = ${theta.toFixed(2)} rad, Φ = ${Φ.toFixed(2)} Wb, emf = ${emf.toFixed(2)} V`;
+
+      // update graph
+      trace.push(emf);
+      if(trace.length > maxTrace) trace.shift();
+
+      // draw axes
+      const gW = emfCanvas.width, gH = emfCanvas.height;
+      emfctx.clearRect(0,0,gW,gH);
+      emfctx.strokeStyle = '#e5e7eb'; emfctx.lineWidth = 1;
+      emfctx.beginPath(); emfctx.moveTo(0, gH/2); emfctx.lineTo(gW, gH/2); emfctx.stroke();
+
+      // scale to fit
+      const maxAbs = Math.max(1, ...trace.map(v=>Math.abs(v)));
+      const yscale = (gH*0.4) / maxAbs;
+
+      // plot
+      emfctx.beginPath();
+      emfctx.strokeStyle = '#ef4444'; emfctx.lineWidth = 2;
+      for(let i=0;i<trace.length;i++){
+        const x = i;
+        const y = gH/2 - trace[i] * yscale;
+        if(i===0) emfctx.moveTo(x,y); else emfctx.lineTo(x,y);
+      }
+      emfctx.stroke();
     }
-    drawFaraday();
+
+    function faradayTick(now){
+      const dt = Math.min(0.05, (now - lastTime)/1000); // cap dt for stability
+      lastTime = now;
+      const B = parseFloat(Bslider.value);
+      const N = parseInt(Nslider.value,10);
+      const ω = parseFloat(omegaSlider.value);
+      drawCoil(B, N, ω, dt);
+      requestAnimationFrame(faradayTick);
+    }
+
+    // UI bindings
+    function updateFaradayLabels(){
+      Bval.textContent = `${parseFloat(Bslider.value).toFixed(1)} T`;
+      Nval.textContent = `${parseInt(Nslider.value,10)}`;
+      omegaVal.textContent = `${parseFloat(omegaSlider.value).toFixed(1)}`;
+    }
+    Bslider.addEventListener('input', updateFaradayLabels);
+    Nslider.addEventListener('input', updateFaradayLabels);
+    omegaSlider.addEventListener('input', updateFaradayLabels);
+    updateFaradayLabels();
+
+    // Manual rotation when auto off: click-drag to set theta
+    let draggingTheta = false;
+    faradayCanvas.addEventListener('mousedown', (e)=>{ if(!autoRotate.checked){ draggingTheta = true; setThetaFromEvent(e); }});
+    window.addEventListener('mouseup', ()=> draggingTheta=false);
+    faradayCanvas.addEventListener('mousemove', (e)=>{ if(draggingTheta) setThetaFromEvent(e); });
+    faradayCanvas.addEventListener('touchstart', (e)=>{ if(!autoRotate.checked){ draggingTheta = true; setThetaFromEvent(e); }}, {passive:false});
+    faradayCanvas.addEventListener('touchmove', (e)=>{ if(draggingTheta){ setThetaFromEvent(e); e.preventDefault(); }}, {passive:false});
+    window.addEventListener('touchend', ()=> draggingTheta=false);
+
+    function setThetaFromEvent(e){
+      const rect = faradayCanvas.getBoundingClientRect();
+      const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      theta = Math.atan2(clientY - cy, clientX - cx);
+    }
+
+    requestAnimationFrame((t)=>{ lastTime = t; faradayTick(t); });
   </script>
 </body>
 </html>
