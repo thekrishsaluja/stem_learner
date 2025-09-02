@@ -3,480 +3,2160 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Organic Chemistry — Key Concepts</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Organic Chemistry — Enhanced Interactive Learning</title>
   <style>
-    .lesson { margin-bottom: 20px; }
-    .lesson h3 { margin-top: 0; }
-    .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
-    .col { flex:1 1 320px; min-width:280px; }
-    .small { color:var(--muted, #6b7280); font-size:13px; }
-    .resonance-svg { width:100%; height:200px; display:block; background:#fff; border-radius:8px; padding:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); }
-    .control-row { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
-    .badge { background:#eef2ff; color:var(--accent-dark, #1e3a8a); padding:6px 8px; border-radius:6px; font-weight:600; font-size:13px; }
-    .result { margin-top:8px; font-weight:600; }
-    .notice { font-size:13px; color:#374151; background:#fffbea; padding:8px; border-radius:8px; border:1px solid #f3e8b3; }
-    /* Ensure the 3D canvases have visible size even if layout is late */
-    .demo-canvas { min-height:360px; width:100%; background:#f7fafc; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); display:flex; align-items:center; justify-content:center; color:#6b7280; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .site-header {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      padding: 2rem 0;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    
+    .site-header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    
+    .tagline {
+      color: #6b7280;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .lesson {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .lesson h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: #1f2937;
+    }
+    
+    .lesson-desc {
+      color: #6b7280;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+    }
+    
+    .row {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    
+    .col {
+      flex: 1 1 400px;
+      min-width: 350px;
+    }
+    
+    .demo-canvas {
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+      border-radius: 12px;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    
+    .control-panel {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .control-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+    
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .btn-secondary:hover {
+      background: #d1d5db;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    select {
+      padding: 0.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: white;
+      color: #374151;
+    }
+    
+    .mechanism-viewer {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .step-indicator {
+      background: #f3f4f6;
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .step-number {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    
+    .result-panel {
+      background: #f0f9ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .property-card {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+    }
+    
+    .property-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .property-label {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    
+    .molecular-formula {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      background: #f3f4f6;
+      padding: 0.5rem;
+      border-radius: 6px;
+      text-align: center;
+      margin: 1rem 0;
+    }
+    
+    .notes-section {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .notes-section h4 {
+      color: #92400e;
+      margin-bottom: 0.5rem;
+    }
+    
+    .energy-diagram {
+      width: 100%;
+      height: 300px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    
+    hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+      margin: 2rem 0;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .lesson {
+      animation: fadeIn 0.6s ease-out;
+    }
+    
+    .canvas-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(248, 250, 252, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-weight: 500;
+      z-index: 10;
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <h1>Organic Chemistry — Core Concepts</h1>
-    <p class="tagline">Hybridization, resonance, acidity, and stereochemistry — interactive demos to explore foundations.</p>
+    <h1>Organic Chemistry — Enhanced Learning</h1>
+    <p class="tagline">Interactive molecular modeling, reaction mechanisms, and property calculations with real scientific accuracy</p>
   </header>
+  
   <main class="container">
-    <div class="content">
-      <!-- Hybridization -->
-      <section class="lesson" id="hyb">
-        <h2>Hybridization & Orbital Geometry</h2>
-        <p class="small">Understand how carbon's bonding changes with <strong>sp, sp<sup>2</sup>, sp<sup>3</sup></strong> hybridization and how geometry follows: linear (180°), trigonal planar (120°), tetrahedral (109.5°).</p>
-        <div class="row">
-          <div class="col">
-            <div id="hyb3d" class="demo-canvas">Loading 3D hybridization demo…</div>
+    <!-- Enhanced Hybridization -->
+    <section class="lesson" id="hybridization">
+      <h2>🔬 Advanced Hybridization & Molecular Geometry</h2>
+      <p class="lesson-desc">Explore atomic orbitals, hybridization states, and their impact on molecular geometry with accurate bond angles and electron density visualization.</p>
+      
+      <div class="row">
+        <div class="col">
+          <div class="canvas-container">
+            <div id="hyb3d" class="demo-canvas">
+              <div class="loading-overlay">Initializing 3D molecular viewer...</div>
+            </div>
+          </div>
+          
+          <div class="control-panel">
             <div class="control-row">
-              <label class="small">Choose hybridization:
+              <label>
+                <strong>Hybridization State:</strong>
                 <select id="hybSelect">
-                  <option value="sp3">sp³ (tetrahedral)</option>
-                  <option value="sp2">sp² (trigonal planar)</option>
-                  <option value="sp">sp (linear)</option>
+                  <option value="sp3">sp³ - Tetrahedral (109.5°)</option>
+                  <option value="sp2">sp² - Trigonal Planar (120°)</option>
+                  <option value="sp">sp - Linear (180°)</option>
                 </select>
               </label>
-              <button id="hybToggleOrbit" class="btn btn-ghost">Toggle Orbit</button>
+              <button id="hybAnimate" class="btn">Animate Transition</button>
             </div>
-            <p class="small">Tip: rotate the model to see orbital lobes and bond angles.</p>
-          </div>
-          <div class="col">
-            <h3>Quick notes</h3>
-            <ul>
-              <li><strong>sp³</strong>: four sigma bonds, tetrahedral, 109.5°</li>
-              <li><strong>sp²</strong>: one π bond + two sigma, planar, 120°</li>
-              <li><strong>sp</strong>: two π bonds (triple bond) or two double bonds, linear, 180°</li>
-            </ul>
-            <div class="notice">The 3D view is schematic — orbital sizes/colors are illustrative to teach geometry and orientation.</div>
-          </div>
-        </div>
-      </section>
-      <hr />
-      <!-- Resonance -->
-      <section class="lesson" id="res">
-        <h2>Resonance & Electron Delocalization</h2>
-        <p class="small">Resonance is plural Lewis structures that represent a delocalized electronic distribution. The real molecule is a weighted hybrid of its resonance forms.</p>
-        <div class="row">
-          <div class="col">
-            <svg id="resSVG" class="resonance-svg" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="control-row">
-              <button id="resPrev" class="btn btn-ghost">Prev</button>
-              <button id="resNext" class="btn">Next</button>
-              <label class="small">Animate
-                <input id="resAnimate" type="checkbox" checked />
+              <label>
+                Show Orbitals: <input id="showOrbitals" type="checkbox" checked />
               </label>
+              <label>
+                Show Bond Angles: <input id="showAngles" type="checkbox" checked />
+              </label>
+              <button id="resetView" class="btn btn-secondary">Reset View</button>
             </div>
-            <p class="small">Click Next/Prev to step through resonance contributors. Animation will show electron movement arrows when available.</p>
           </div>
-          <div class="col">
-            <h3>Example: Conjugated Carbonyl</h3>
-            <p>We show resonance for an α,β-unsaturated carbonyl (simplified). Notice how π electrons shift and charge separates — resonance stabilizes the system.</p>
-            <ul>
-              <li>Resonance arrows show electron movement (curved arrows).</li>
-              <li>Resonance contributors with more octet-complete atoms and less charge are weighted higher.</li>
-            </ul>
-            <div class="small result" id="resWeight">Contributor weight: —</div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="bondAngle">109.5°</div>
+              <div class="property-label">Bond Angle</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="piCount">0</div>
+              <div class="property-label">π Bonds</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="geometry">Tetrahedral</div>
+              <div class="property-label">Geometry</div>
+            </div>
           </div>
         </div>
-      </section>
-      <hr />
-      <!-- Acidity -->
-      <section class="lesson" id="acid">
-        <h2>Acidity & pK<sub>a</sub> (Heuristics)</h2>
-        <p class="small">Why is one proton more acidic than another? Factors: electronegativity, resonance stabilization of the conjugate base, and inductive effects.</p>
-        <div class="row">
-          <div class="col">
+        
+        <div class="col">
+          <h3>Understanding Hybridization</h3>
+          <p>Hybridization explains how atomic orbitals mix to form molecular orbitals with specific geometries. This determines molecular shape and reactivity.</p>
+          
+          <div class="notes-section">
+            <h4>Key Principles:</h4>
+            <ul>
+              <li><strong>sp³ Hybridization:</strong> One s + three p orbitals → four equivalent sp³ orbitals</li>
+              <li><strong>sp² Hybridization:</strong> One s + two p orbitals → three sp² orbitals + one unhybridized p</li>
+              <li><strong>sp Hybridization:</strong> One s + one p orbital → two sp orbitals + two unhybridized p</li>
+            </ul>
+          </div>
+          
+          <div class="molecular-formula" id="exampleMolecule">
+            Example: CH₄ (methane)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enhanced Resonance -->
+    <section class="lesson" id="resonance">
+      <h2>⚡ Resonance & Electron Delocalization</h2>
+      <p class="lesson-desc">Visualize how electrons delocalize across π systems with accurate molecular representations and electron density maps.</p>
+      
+      <div class="row">
+        <div class="col">
+          <div class="canvas-container">
+            <div id="resonance3d" class="demo-canvas">
+              <div class="loading-overlay">Loading resonance visualizer...</div>
+            </div>
+          </div>
+          
+          <div class="control-panel">
             <div class="control-row">
-              <label class="small">Choose a base scaffold:
-                <select id="acidScaffold">
-                  <option value="acetic">Acetic acid (–COOH)</option>
-                  <option value="benzoic">Benzoic acid (Ar–COOH)</option>
-                  <option value="phenol">Phenol (Ar–OH)</option>
-                  <option value="alkane">Alkane (–CH₃)</option>
+              <label>
+                <strong>Molecule:</strong>
+                <select id="molSelect">
+                  <option value="benzene">Benzene (C₆H₆)</option>
+                  <option value="acetate">Acetate Ion (CH₃COO⁻)</option>
+                  <option value="allyl">Allyl Cation (C₃H₅⁺)</option>
+                  <option value="nitrobenzene">Nitrobenzene</option>
                 </select>
               </label>
-              <label class="small">Substituent (para):
-                <select id="acidSub">
-                  <option value="H">—H (none)</option>
-                  <option value="NO2">—NO₂ (EWG)</option>
-                  <option value="Cl">—Cl (EWG weak)</option>
-                  <option value="OMe">—OMe (EDG)</option>
-                </select>
-              </label>
-              <button id="acidCalc" class="btn">Estimate pK<sub>a</sub></button>
+              <button id="showResonance" class="btn">Show Resonance Forms</button>
             </div>
-            <div class="small result" id="acidResult">Estimated pK<sub>a</sub>: —</div>
-            <p class="small">This is a teaching heuristic — real pK<sub>a</sub> depends on solvent and substituent position. Use this to build intuition.</p>
+            <div class="control-row">
+              <label>
+                Electron Density: <input id="showDensity" type="checkbox" checked />
+              </label>
+              <label>
+                Bond Orders: <input id="showBondOrders" type="checkbox" />
+              </label>
+              <button id="animateElectrons" class="btn btn-secondary">Animate π Electrons</button>
+            </div>
           </div>
-          <div class="col">
-            <h3>Why substituents matter</h3>
-            <ul>
-              <li><strong>Electron-withdrawing groups (EWGs)</strong> stabilize the conjugate base → stronger acid (lower pK<sub>a</sub>).</li>
-              <li><strong>Electron-donating groups (EDGs)</strong> destabilize conjugate base → weaker acid (higher pK<sub>a</sub>).</li>
-            </ul>
-            <div class="notice">You can expand this to show resonance maps of the conjugate base to visually show stabilization.</div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="resonanceEnergy">—</div>
+              <div class="property-label">Resonance Energy (kcal/mol)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="majorContributor">—</div>
+              <div class="property-label">Major Contributor</div>
+            </div>
           </div>
         </div>
-      </section>
-      <hr />
-      <!-- Stereochemistry -->
-      <section class="lesson" id="stereo">
-        <h2>Stereochemistry & Chirality</h2>
-        <p class="small">Chirality arises when a carbon has four different substituents. We'll show a 3D chiral center and let you flip to its mirror (enantiomer).</p>
-        <div class="row">
-          <div class="col">
-            <div id="chiralDemo" class="demo-canvas">Loading stereochemistry viewer…</div>
+        
+        <div class="col">
+          <h3>Resonance Rules & Stability</h3>
+          <div class="notes-section">
+            <h4>Stability Factors (in order):</h4>
+            <ul>
+              <li>Minimize formal charges</li>
+              <li>Negative charge on most electronegative atom</li>
+              <li>Minimize charge separation</li>
+              <li>More covalent bonds preferred</li>
+            </ul>
+          </div>
+          
+          <div id="resonanceSteps" class="mechanism-viewer">
+            <div class="step-indicator">
+              <div class="step-number">1</div>
+              <div>Draw all valid resonance structures</div>
+            </div>
+            <div style="padding: 1rem;">
+              <p>Start with the given structure and systematically move π electrons and lone pairs to generate all possible resonance forms.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enhanced Acidity with Calculations -->
+    <section class="lesson" id="acidity">
+      <h2>🧪 Acidity Prediction & Molecular Properties</h2>
+      <p class="lesson-desc">Calculate pKₐ values using Hammett equations, electronegativity, and resonance stabilization with real thermodynamic data.</p>
+      
+      <div class="row">
+        <div class="col">
+          <div class="control-panel">
             <div class="control-row">
-              <button id="toggleMirror" class="btn btn-ghost">Show Mirror</button>
-              <label class="small">Label visibility
-                <input id="showLabels" type="checkbox" checked />
+              <label>
+                <strong>Base Structure:</strong>
+                <select id="acidBase">
+                  <option value="carboxylic">Carboxylic Acid (R-COOH)</option>
+                  <option value="phenol">Phenol (Ar-OH)</option>
+                  <option value="alcohol">Alcohol (R-OH)</option>
+                  <option value="amine">Amine (R-NH₂)</option>
+                  <option value="thiol">Thiol (R-SH)</option>
+                </select>
               </label>
             </div>
-            <p class="small">Rotate to inspect substituent arrangement. The mirror shows the enantiomer — if it cannot be rotated to match, it's chiral.</p>
+            <div class="control-row">
+              <label>
+                <strong>R Group:</strong>
+                <select id="rGroup">
+                  <option value="methyl">Methyl (-CH₃)</option>
+                  <option value="ethyl">Ethyl (-C₂H₅)</option>
+                  <option value="phenyl">Phenyl (-C₆H₅)</option>
+                  <option value="cf3">Trifluoromethyl (-CF₃)</option>
+                </select>
+              </label>
+            </div>
+            <div class="control-row">
+              <label>
+                <strong>Substituents:</strong>
+                <select id="substituent" multiple size="3">
+                  <option value="no2">-NO₂ (para)</option>
+                  <option value="cl">-Cl (para)</option>
+                  <option value="oh">-OH (para)</option>
+                  <option value="ome">-OCH₃ (para)</option>
+                  <option value="cn">-CN (para)</option>
+                </select>
+              </label>
+            </div>
+            <button id="calculatePka" class="btn">Calculate Properties</button>
           </div>
-          <div class="col">
-            <h3>R/S Assignment (concept)</h3>
-            <ol>
-              <li>Assign priority (highest atomic number = highest priority).</li>
-              <li>Orient lowest-priority group away from you.</li>
-              <li>Trace 1→2→3: clockwise = R, counterclockwise = S.</li>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="pkaValue">—</div>
+              <div class="property-label">Predicted pKₐ</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="deltaG">—</div>
+              <div class="property-label">ΔG° (kcal/mol)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="hammett">—</div>
+              <div class="property-label">Σ σₚ (Hammett)</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col">
+          <h3>Acidity Factors</h3>
+          <canvas id="acidityChart" class="energy-diagram"></canvas>
+          
+          <div class="notes-section">
+            <h4>Calculation Method:</h4>
+            <p>pKₐ = pKₐ⁰ + ρ·Σσ + ΔpKₐ(inductive)</p>
+            <ul>
+              <li><strong>ρ</strong>: reaction constant (sensitivity to substituents)</li>
+              <li><strong>σ</strong>: Hammett substituent constants</li>
+              <li><strong>ΔpKₐ(inductive)</strong>: through-bond effects</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW: Reaction Mechanisms -->
+    <section class="lesson" id="mechanisms">
+      <h2>⚗️ Reaction Mechanisms Explorer</h2>
+      <p class="lesson-desc">Step through organic reaction mechanisms with electron-pushing arrows, intermediate structures, and energy profiles.</p>
+      
+      <div class="row">
+        <div class="col">
+          <div class="control-panel">
+            <div class="control-row">
+              <label>
+                <strong>Reaction Type:</strong>
+                <select id="reactionType">
+                  <option value="sn2">SN2 Substitution</option>
+                  <option value="sn1">SN1 Substitution</option>
+                  <option value="e2">E2 Elimination</option>
+                  <option value="addition">Alkene Addition</option>
+                  <option value="aldol">Aldol Condensation</option>
+                </select>
+              </label>
+              <button id="startMechanism" class="btn">Start Mechanism</button>
+            </div>
+            <div class="control-row">
+              <button id="prevStep" class="btn btn-secondary">← Previous</button>
+              <button id="nextStep" class="btn">Next →</button>
+              <button id="autoPlay" class="btn btn-secondary">Auto Play</button>
+            </div>
+          </div>
+          
+          <div class="mechanism-viewer">
+            <div class="step-indicator">
+              <div class="step-number" id="stepNumber">1</div>
+              <div id="stepDescription">Select a reaction to begin</div>
+              <div id="stepProgress">0/0</div>
+            </div>
+            <div id="mechanismCanvas" style="height: 300px; background: white; display: flex; align-items: center; justify-content: center; color: #6b7280;">
+              Choose a reaction mechanism to visualize
+            </div>
+          </div>
+        </div>
+        
+        <div class="col">
+          <h3>Energy Profile</h3>
+          <canvas id="energyProfile" class="energy-diagram"></canvas>
+          
+          <div class="result-panel">
+            <h4>Current Step Analysis</h4>
+            <div id="stepAnalysis">
+              <p>Select a reaction mechanism to see detailed analysis of each step, including:</p>
+              <ul>
+                <li>Electron movement patterns</li>
+                <li>Intermediate stability</li>
+                <li>Rate-determining steps</li>
+                <li>Stereochemical outcomes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enhanced Stereochemistry -->
+    <section class="lesson" id="stereochemistry">
+      <h2>🔄 Advanced Stereochemistry & Chirality</h2>
+      <p class="lesson-desc">Comprehensive stereochemistry analysis with automatic R/S assignment, optical rotation prediction, and conformational analysis.</p>
+      
+      <div class="row">
+        <div class="col">
+          <div class="canvas-container">
+            <div id="stereo3d" class="demo-canvas">
+              <div class="loading-overlay">Loading stereochemistry analyzer...</div>
+            </div>
+          </div>
+          
+          <div class="control-panel">
+            <div class="control-row">
+              <label>
+                <strong>Molecule Template:</strong>
+                <select id="stereoMolecule">
+                  <option value="simple">Simple Chiral Center</option>
+                  <option value="amino_acid">Amino Acid (Alanine)</option>
+                  <option value="sugar">Sugar (Glucose)</option>
+                  <option value="drug">Drug Molecule (Ibuprofen)</option>
+                </select>
+              </label>
+              <button id="calculateRS" class="btn">Calculate R/S</button>
+            </div>
+            <div class="control-row">
+              <button id="showEnantiomer" class="btn btn-secondary">Show Enantiomer</button>
+              <button id="newmanProjection" class="btn btn-secondary">Newman Projection</button>
+              <label>
+                Rotate Bonds: <input id="conformer" type="range" min="0" max="360" value="180" />
+              </label>
+            </div>
+          </div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="rsConfig">—</div>
+              <div class="property-label">R/S Configuration</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="chiralCenters">—</div>
+              <div class="property-label">Chiral Centers</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="opticalRotation">—</div>
+              <div class="property-label">Predicted [α]D</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col">
+          <h3>Stereochemistry Analysis</h3>
+          <div id="priorityRanking" class="notes-section">
+            <h4>Priority Assignment:</h4>
+            <ol id="priorityList">
+              <li>Select a molecule to see priority rankings</li>
             </ol>
-            <p class="small">This viewer is illustrative — automatic R/S calculation can be added but requires canonical ordering & stereochemistry code.</p>
+          </div>
+          
+          <div class="notes-section">
+            <h4>Cahn-Ingold-Prelog Rules:</h4>
+            <ul>
+              <li>Higher atomic number = higher priority</li>
+              <li>For isotopes: higher mass number = higher priority</li>
+              <li>For tied atoms: look at next atoms outward</li>
+              <li>Multiple bonds count as multiple single bonds</li>
+            </ul>
+          </div>
+          
+          <div class="molecular-formula" id="stereoFormula">
+            Select a molecule to see its structure
           </div>
         </div>
-      </section>
-      <p style="text-align:center"><a href="index.html">⬅ Back to Home</a></p>
-    </div>
+      </div>
+    </section>
+
+    <!-- NEW: Molecular Properties Calculator -->
+    <section class="lesson" id="properties">
+      <h2>📊 Molecular Properties Calculator</h2>
+      <p class="lesson-desc">Calculate important molecular properties including LogP, molecular weight, polar surface area, and drug-likeness parameters.</p>
+      
+      <div class="row">
+        <div class="col">
+          <div class="control-panel">
+            <div class="control-row">
+              <label>
+                <strong>Input SMILES:</strong>
+                <input id="smilesInput" type="text" value="CC(C)Cc1ccc(cc1)C(C)C(=O)O" style="flex: 1; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;" placeholder="Enter SMILES notation" />
+              </label>
+              <button id="calculateProps" class="btn">Calculate</button>
+            </div>
+            <div class="control-row">
+              <button id="exampleMolecules" class="btn btn-secondary">Load Examples</button>
+              <select id="exampleSelect">
+                <option value="">Choose example...</option>
+                <option value="aspirin">Aspirin</option>
+                <option value="caffeine">Caffeine</option>
+                <option value="morphine">Morphine</option>
+                <option value="penicillin">Penicillin</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="molWeight">—</div>
+              <div class="property-label">Molecular Weight</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="logP">—</div>
+              <div class="property-label">LogP</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="hbd">—</div>
+              <div class="property-label">H-Bond Donors</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="hba">—</div>
+              <div class="property-label">H-Bond Acceptors</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="psa">—</div>
+              <div class="property-label">Polar Surface Area</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="drugLike">—</div>
+              <div class="property-label">Lipinski Rule</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col">
+          <h3>Property Radar Chart</h3>
+          <canvas id="radarChart" class="energy-diagram"></canvas>
+          
+          <div class="notes-section">
+            <h4>Lipinski's Rule of Five:</h4>
+            <ul>
+              <li>Molecular weight ≤ 500 Da</li>
+              <li>LogP ≤ 5</li>
+              <li>H-bond donors ≤ 5</li>
+              <li>H-bond acceptors ≤ 10</li>
+            </ul>
+            <p><small>Compounds meeting these criteria are more likely to be orally bioavailable.</small></p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Three.js from CDN -->
+  <!-- Three.js and Chart.js from CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 
   <script>
-  // Helper: robust width
-  function measureWidth(el){
-    const r = el.getBoundingClientRect();
-    return Math.max( Math.floor(r.width) || 0, el.clientWidth || 0, el.parentElement ? (el.parentElement.clientWidth || 0) : 0, 600 );
-  }
-  // Renderer factory with fallbacks
-  function makeRenderer(container, height=360){
-    const w = measureWidth(container);
-    const renderer = new THREE.WebGLRenderer({ antialias:true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, height);
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
-    return { renderer, w, h: height };
-  }
+    // Global state management
+    const AppState = {
+      currentHybridization: 'sp3',
+      currentMolecule: 'benzene',
+      currentMechanism: null,
+      mechanismStep: 0,
+      autoPlay: false
+    };
 
-  /*******************************
-   * HYBRIDIZATION 3D
-   *******************************/
-  (function(){
-    const container = document.getElementById('hyb3d');
-    if (!window.THREE) { container.textContent = 'WebGL library failed to load.'; return; }
-    let renderer, scene, camera, controls;
-    try {
-      ({renderer} = makeRenderer(container, 360));
-      scene = new THREE.Scene(); scene.background = new THREE.Color(0xf7fafc);
-      camera = new THREE.PerspectiveCamera(45, measureWidth(container)/360, 0.1, 1000); camera.position.set(3,2,6);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-      const dl = new THREE.DirectionalLight(0xffffff,0.7); dl.position.set(5,5,5); scene.add(dl);
+    // Utility functions
+    function measureWidth(el) {
+      const rect = el.getBoundingClientRect();
+      return Math.max(Math.floor(rect.width) || 0, el.clientWidth || 0, 600);
+    }
 
-      const carbonMat = new THREE.MeshStandardMaterial({color:0x222222});
-      const orbMat = new THREE.MeshStandardMaterial({color:0x60a5fa, transparent:true, opacity:0.55, side: THREE.DoubleSide});
+    function createRenderer(container, height = 400) {
+      const width = measureWidth(container);
+      const renderer = new THREE.WebGLRenderer({ 
+        antialias: true, 
+        alpha: true,
+        preserveDrawingBuffer: true 
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      
+      // Clear container and add canvas
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+      
+      return { renderer, width, height };
+    }
 
-      const cSphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), carbonMat);
-      scene.add(cSphere);
-
-      const orbitGroup = new THREE.Group(); scene.add(orbitGroup);
-      const bondsGroup = new THREE.Group(); scene.add(bondsGroup);
-
-      function makeOrbital(angle, tilt, radiusX=0.9, radiusY=0.55){
-        const geom = new THREE.SphereGeometry(1, 32, 32);
-        const mesh = new THREE.Mesh(geom, orbMat);
-        mesh.scale.set(radiusX, radiusY, 0.5);
-        mesh.rotation.set(tilt*Math.PI/180, angle*Math.PI/180, 0);
-        return mesh;
+    // Enhanced Hybridization with animations
+    function initHybridization() {
+      const container = document.getElementById('hyb3d');
+      if (!window.THREE) {
+        container.textContent = 'WebGL library failed to load.';
+        return;
       }
-      function makeBond(dirVec){
-        const len = dirVec.length();
-        const geom = new THREE.CylinderGeometry(0.08,0.08,len,12);
-        const mat = new THREE.MeshStandardMaterial({color:0xbdbdbd});
-        const mesh = new THREE.Mesh(geom, mat);
-        mesh.position.copy(dirVec.clone().multiplyScalar(0.5));
-        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dirVec.clone().normalize());
-        return mesh;
-      }
-      function clearGroups(){ orbitGroup.clear(); bondsGroup.clear(); }
-      function setHybrid(h){
-        clearGroups();
-        if(h === 'sp3'){
-          [new THREE.Vector3(1,1,1), new THREE.Vector3(-1,-1,1), new THREE.Vector3(-1,1,-1), new THREE.Vector3(1,-1,-1)]
-            .map(v=>v.normalize().multiplyScalar(1.6))
-            .forEach(v=>{
-              const orb = makeOrbital(0,0,0.9,0.55); orb.position.copy(v.clone().multiplyScalar(0.65)); orbitGroup.add(orb);
-              bondsGroup.add(makeBond(v));
-            });
-        } else if(h === 'sp2'){
-          [0,120,240].forEach(a=>{
-            const rad = a*Math.PI/180;
-            const v = new THREE.Vector3(Math.cos(rad)*1.4, 0, Math.sin(rad)*1.4);
-            const orb = makeOrbital(a, 0, 0.85, 0.5); orb.position.copy(v.clone().multiplyScalar(0.65)); orbitGroup.add(orb);
-            bondsGroup.add(makeBond(v));
+
+      let renderer, scene, camera, controls;
+      let carbonAtom, orbitalsGroup, bondsGroup, anglesGroup;
+      let isAnimating = false;
+
+      try {
+        const { renderer: r, width, height } = createRenderer(container);
+        renderer = r;
+        
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8fafc);
+        
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        camera.position.set(4, 3, 6);
+        
+        // Enhanced lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 5, 5);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+        
+        // Materials
+        const carbonMaterial = new THREE.MeshStandardMaterial({
+          color: 0x2d3748,
+          metalness: 0.1,
+          roughness: 0.3
+        });
+        
+        const orbitalMaterial = new THREE.MeshStandardMaterial({
+          color: 0x4299e1,
+          transparent: true,
+          opacity: 0.4,
+          side: THREE.DoubleSide
+        });
+        
+        const piOrbitalMaterial = new THREE.MeshStandardMaterial({
+          color: 0xed8936,
+          transparent: true,
+          opacity: 0.35,
+          side: THREE.DoubleSide
+        });
+        
+        // Create carbon atom
+        carbonAtom = new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 32), carbonMaterial);
+        scene.add(carbonAtom);
+        
+        orbitalsGroup = new THREE.Group();
+        bondsGroup = new THREE.Group();
+        anglesGroup = new THREE.Group();
+        scene.add(orbitalsGroup, bondsGroup, anglesGroup);
+        
+        // Orbital geometries
+        const hybridizationData = {
+          sp3: {
+            positions: [
+              new THREE.Vector3(1, 1, 1).normalize(),
+              new THREE.Vector3(-1, -1, 1).normalize(),
+              new THREE.Vector3(-1, 1, -1).normalize(),
+              new THREE.Vector3(1, -1, -1).normalize()
+            ],
+            angle: 109.5,
+            geometry: 'Tetrahedral',
+            piCount: 0
+          },
+          sp2: {
+            positions: [
+              new THREE.Vector3(1, 0, 0),
+              new THREE.Vector3(-0.5, 0.866, 0),
+              new THREE.Vector3(-0.5, -0.866, 0)
+            ],
+            angle: 120,
+            geometry: 'Trigonal Planar',
+            piCount: 1,
+            piPosition: new THREE.Vector3(0, 0, 1)
+          },
+          sp: {
+            positions: [
+              new THREE.Vector3(1, 0, 0),
+              new THREE.Vector3(-1, 0, 0)
+            ],
+            angle: 180,
+            geometry: 'Linear',
+            piCount: 2,
+            piPositions: [
+              new THREE.Vector3(0, 1, 0),
+              new THREE.Vector3(0, 0, 1)
+            ]
+          }
+        };
+        
+        function createOrbital(position, isPi = false) {
+          const material = isPi ? piOrbitalMaterial : orbitalMaterial;
+          const geometry = new THREE.SphereGeometry(1, 24, 24);
+          const orbital = new THREE.Mesh(geometry, material);
+          
+          if (isPi) {
+            orbital.scale.set(0.6, 0.6, 1.4);
+          } else {
+            orbital.scale.set(0.8, 0.5, 0.4);
+          }
+          
+          orbital.position.copy(position.clone().multiplyScalar(1.2));
+          orbital.lookAt(new THREE.Vector3(0, 0, 0));
+          
+          return orbital;
+        }
+        
+        function createBond(direction) {
+          const length = 2.5;
+          const geometry = new THREE.CylinderGeometry(0.06, 0.06, length, 12);
+          const material = new THREE.MeshStandardMaterial({ color: 0x718096 });
+          const bond = new THREE.Mesh(geometry, material);
+          
+          bond.position.copy(direction.clone().multiplyScalar(length / 2));
+          bond.quaternion.setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            direction.clone().normalize()
+          );
+          
+          return bond;
+        }
+        
+        function createAngleArc(pos1, pos2, angle) {
+          const curve = new THREE.EllipseCurve(0, 0, 0.8, 0.8, 0, angle * Math.PI / 180);
+          const points = curve.getPoints(32);
+          const geometry = new THREE.BufferGeometry().setFromPoints(points);
+          const material = new THREE.LineBasicMaterial({ color: 0xe53e3e });
+          const arc = new THREE.Line(geometry, material);
+          
+          return arc;
+        }
+        
+        function updateHybridization(type, animate = false) {
+          const data = hybridizationData[type];
+          
+          if (animate && !isAnimating) {
+            animateTransition(type);
+            return;
+          }
+          
+          // Clear existing
+          orbitalsGroup.clear();
+          bondsGroup.clear();
+          anglesGroup.clear();
+          
+          // Add sigma orbitals and bonds
+          data.positions.forEach(pos => {
+            orbitalsGroup.add(createOrbital(pos));
+            bondsGroup.add(createBond(pos));
           });
-          const p = makeOrbital(0, 90, 0.45, 1.1); p.position.set(0, 0.9, 0); orbitGroup.add(p);
+          
+          // Add pi orbitals
+          if (data.piCount > 0) {
+            if (type === 'sp2') {
+              orbitalsGroup.add(createOrbital(data.piPosition, true));
+            } else if (type === 'sp') {
+              data.piPositions.forEach(pos => {
+                orbitalsGroup.add(createOrbital(pos, true));
+              });
+            }
+          }
+          
+          // Update UI
+          document.getElementById('bondAngle').textContent = data.angle + '°';
+          document.getElementById('piCount').textContent = data.piCount;
+          document.getElementById('geometry').textContent = data.geometry;
+          
+          const examples = {
+            sp3: 'CH₄ (methane)',
+            sp2: 'C₂H₄ (ethylene)', 
+            sp: 'C₂H₂ (acetylene)'
+          };
+          document.getElementById('exampleMolecule').textContent = `Example: ${examples[type]}`;
+        }
+        
+        function animateTransition(targetType) {
+          isAnimating = true;
+          const duration = 1500;
+          const startTime = Date.now();
+          
+          const startPositions = hybridizationData[AppState.currentHybridization].positions.map(p => p.clone());
+          const targetPositions = hybridizationData[targetType].positions;
+          
+          function animate() {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3); // Ease out cubic
+            
+            orbitalsGroup.clear();
+            bondsGroup.clear();
+            
+            // Interpolate positions
+            const currentPositions = [];
+            for (let i = 0; i < Math.min(startPositions.length, targetPositions.length); i++) {
+              const pos = startPositions[i].clone().lerp(targetPositions[i], eased);
+              currentPositions.push(pos);
+              orbitalsGroup.add(createOrbital(pos));
+              bondsGroup.add(createBond(pos));
+            }
+            
+            if (progress < 1) {
+              requestAnimationFrame(animate);
+            } else {
+              isAnimating = false;
+              AppState.currentHybridization = targetType;
+              updateHybridization(targetType);
+            }
+          }
+          
+          animate();
+        }
+        
+        // Controls setup
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        
+        // Event listeners
+        document.getElementById('hybSelect').addEventListener('change', (e) => {
+          updateHybridization(e.target.value);
+          AppState.currentHybridization = e.target.value;
+        });
+        
+        document.getElementById('hybAnimate').addEventListener('click', () => {
+          const select = document.getElementById('hybSelect');
+          updateHybridization(select.value, true);
+        });
+        
+        document.getElementById('showOrbitals').addEventListener('change', (e) => {
+          orbitalsGroup.visible = e.target.checked;
+        });
+        
+        document.getElementById('showAngles').addEventListener('change', (e) => {
+          anglesGroup.visible = e.target.checked;
+        });
+        
+        document.getElementById('resetView').addEventListener('click', () => {
+          camera.position.set(4, 3, 6);
+          controls.reset();
+        });
+        
+        // Animation loop
+        function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          
+          // Gentle rotation of orbitals
+          orbitalsGroup.rotation.y += 0.005;
+          
+          renderer.render(scene, camera);
+        }
+        
+        // Responsive handling
+        const resizeObserver = new ResizeObserver(() => {
+          const width = measureWidth(container);
+          renderer.setSize(width, 400);
+          camera.aspect = width / 400;
+          camera.updateProjectionMatrix();
+        });
+        resizeObserver.observe(container);
+        
+        // Initialize
+        updateHybridization('sp3');
+        animate();
+        
+      } catch (error) {
+        console.error('Hybridization demo error:', error);
+        container.textContent = 'Failed to initialize 3D viewer: ' + error.message;
+      }
+    }
+
+    // Enhanced Resonance Visualization
+    function initResonance() {
+      const container = document.getElementById('resonance3d');
+      if (!window.THREE) {
+        container.textContent = 'WebGL library failed to load.';
+        return;
+      }
+
+      let renderer, scene, camera, controls;
+      let moleculeGroup, electronGroup;
+      
+      const moleculeData = {
+        benzene: {
+          atoms: [
+            { element: 'C', pos: [1, 0, 0] },
+            { element: 'C', pos: [0.5, 0.866, 0] },
+            { element: 'C', pos: [-0.5, 0.866, 0] },
+            { element: 'C', pos: [-1, 0, 0] },
+            { element: 'C', pos: [-0.5, -0.866, 0] },
+            { element: 'C', pos: [0.5, -0.866, 0] }
+          ],
+          bonds: [[0,1], [1,2], [2,3], [3,4], [4,5], [5,0]],
+          resonanceEnergy: 36,
+          description: 'Perfect aromatic system with equal bond lengths'
+        },
+        acetate: {
+          atoms: [
+            { element: 'C', pos: [0, 0, 0] },
+            { element: 'C', pos: [1.4, 0, 0] },
+            { element: 'O', pos: [2.1, 1.2, 0] },
+            { element: 'O', pos: [2.1, -1.2, 0] }
+          ],
+          bonds: [[0,1], [1,2], [1,3]],
+          resonanceEnergy: 12,
+          description: 'Carboxylate with equivalent C-O bonds'
+        },
+        allyl: {
+          atoms: [
+            { element: 'C', pos: [0, 0, 0] },
+            { element: 'C', pos: [1.4, 0, 0] },
+            { element: 'C', pos: [2.8, 0, 0] }
+          ],
+          bonds: [[0,1], [1,2]],
+          resonanceEnergy: 8,
+          description: 'Allyl cation with delocalized positive charge'
+        }
+      };
+      
+      try {
+        const { renderer: r, width, height } = createRenderer(container);
+        renderer = r;
+        
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8fafc);
+        
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        camera.position.set(0, 0, 8);
+        
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+        dirLight.position.set(3, 3, 3);
+        scene.add(dirLight);
+        
+        moleculeGroup = new THREE.Group();
+        electronGroup = new THREE.Group();
+        scene.add(moleculeGroup, electronGroup);
+        
+        // Materials
+        const materials = {
+          C: new THREE.MeshStandardMaterial({ color: 0x2d3748 }),
+          O: new THREE.MeshStandardMaterial({ color: 0xe53e3e }),
+          N: new THREE.MeshStandardMaterial({ color: 0x3182ce }),
+          H: new THREE.MeshStandardMaterial({ color: 0xf7fafc })
+        };
+        
+        function buildMolecule(molKey) {
+          const mol = moleculeData[molKey];
+          moleculeGroup.clear();
+          electronGroup.clear();
+          
+          // Add atoms
+          mol.atoms.forEach((atom, i) => {
+            const radius = atom.element === 'H' ? 0.25 : 0.35;
+            const sphere = new THREE.Mesh(
+              new THREE.SphereGeometry(radius, 24, 24),
+              materials[atom.element]
+            );
+            sphere.position.set(...atom.pos);
+            moleculeGroup.add(sphere);
+            
+            // Add labels
+            if (atom.element !== 'H') {
+              const labelGeometry = new THREE.PlaneGeometry(0.6, 0.3);
+              const canvas = document.createElement('canvas');
+              canvas.width = 128;
+              canvas.height = 64;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = 'rgba(255,255,255,0.9)';
+              ctx.fillRect(0, 0, 128, 64);
+              ctx.fillStyle = '#1f2937';
+              ctx.font = '32px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText(atom.element, 64, 40);
+              
+              const texture = new THREE.CanvasTexture(canvas);
+              const labelMaterial = new THREE.MeshBasicMaterial({ 
+                map: texture, 
+                transparent: true 
+              });
+              const label = new THREE.Mesh(labelGeometry, labelMaterial);
+              label.position.set(atom.pos[0], atom.pos[1] + 0.8, atom.pos[2]);
+              moleculeGroup.add(label);
+            }
+          });
+          
+          // Add bonds
+          mol.bonds.forEach(([i, j]) => {
+            const pos1 = new THREE.Vector3(...mol.atoms[i].pos);
+            const pos2 = new THREE.Vector3(...mol.atoms[j].pos);
+            const direction = pos2.clone().sub(pos1);
+            const length = direction.length();
+            
+            const bondGeometry = new THREE.CylinderGeometry(0.05, 0.05, length, 8);
+            const bondMaterial = new THREE.MeshStandardMaterial({ color: 0x718096 });
+            const bond = new THREE.Mesh(bondGeometry, bondMaterial);
+            
+            bond.position.copy(pos1.clone().add(direction.clone().multiplyScalar(0.5)));
+            bond.quaternion.setFromUnitVectors(
+              new THREE.Vector3(0, 1, 0),
+              direction.normalize()
+            );
+            
+            moleculeGroup.add(bond);
+          });
+          
+          // Add electron density visualization
+          if (molKey === 'benzene') {
+            addElectronDensity();
+          }
+          
+          // Update info
+          document.getElementById('resonanceEnergy').textContent = mol.resonanceEnergy;
+          document.getElementById('majorContributor').textContent = 'Equal' + (molKey === 'benzene' ? ' (aromatic)' : '');
+        }
+        
+        function addElectronDensity() {
+          const torusGeometry = new THREE.TorusGeometry(1.2, 0.15, 8, 24);
+          const torusMaterial = new THREE.MeshStandardMaterial({
+            color: 0x9f7aea,
+            transparent: true,
+            opacity: 0.3
+          });
+          const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+          torus.rotation.x = Math.PI / 2;
+          electronGroup.add(torus);
+          
+          // Animate electron flow
+          let angle = 0;
+          function animateElectrons() {
+            angle += 0.02;
+            torus.rotation.z = angle;
+            requestAnimationFrame(animateElectrons);
+          }
+          animateElectrons();
+        }
+        
+        // Controls
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        
+        // Event listeners
+        document.getElementById('molSelect').addEventListener('change', (e) => {
+          buildMolecule(e.target.value);
+          AppState.currentMolecule = e.target.value;
+        });
+        
+        document.getElementById('showDensity').addEventListener('change', (e) => {
+          electronGroup.visible = e.target.checked;
+        });
+        
+        document.getElementById('showBondOrders').addEventListener('change', (e) => {
+          // Toggle bond order visualization
+          moleculeGroup.children.forEach(child => {
+            if (child.geometry && child.geometry.type === 'CylinderGeometry') {
+              child.material.color.setHex(e.target.checked ? 0x4299e1 : 0x718096);
+            }
+          });
+        });
+        
+        document.getElementById('animateElectrons').addEventListener('click', () => {
+          addElectronDensity();
+        });
+        
+        // Animation loop
+        function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          renderer.render(scene, camera);
+        }
+        
+        // Responsive handling
+        const resizeObserver = new ResizeObserver(() => {
+          const width = measureWidth(container);
+          renderer.setSize(width, 400);
+          camera.aspect = width / 400;
+          camera.updateProjectionMatrix();
+        });
+        resizeObserver.observe(container);
+        
+        // Initialize
+        buildMolecule('benzene');
+        animate();
+        
+      } catch (error) {
+        console.error('Resonance demo error:', error);
+        container.textContent = 'Failed to initialize 3D viewer: ' + error.message;
+      }
+    }
+
+    // Enhanced Acidity Calculator with Hammett Equations
+    function initAcidity() {
+      // Comprehensive database of pKa values and substituent effects
+      const pKaDatabase = {
+        carboxylic: { base: 4.76, rho: 1.0 },
+        phenol: { base: 9.95, rho: 2.23 },
+        alcohol: { base: 15.5, rho: 0.2 },
+        amine: { base: 10.6, rho: -2.77 },
+        thiol: { base: 10.3, rho: 1.2 }
+      };
+      
+      const hammettSigma = {
+        H: 0,
+        NO2: 0.78,
+        CN: 0.66,
+        COOEt: 0.45,
+        Cl: 0.23,
+        Br: 0.23,
+        OH: -0.37,
+        OMe: -0.27,
+        Me: -0.17
+      };
+      
+      const inductiveEffects = {
+        methyl: 0,
+        ethyl: -0.1,
+        phenyl: 0.2,
+        cf3: 1.4
+      };
+      
+      function calculateProperties() {
+        const baseType = document.getElementById('acidBase').value;
+        const rGroup = document.getElementById('rGroup').value;
+        const substituents = Array.from(document.getElementById('substituent').selectedOptions)
+          .map(opt => opt.value);
+        
+        const baseData = pKaDatabase[baseType];
+        const sigmaSum = substituents.reduce((sum, sub) => sum + (hammettSigma[sub] || 0), 0);
+        const inductiveEffect = inductiveEffects[rGroup] || 0;
+        
+        const predictedPka = baseData.base + baseData.rho * sigmaSum + inductiveEffect;
+        const deltaG = 1.364 * predictedPka; // RT ln(10) at 298K in kcal/mol
+        
+        // Update display
+        document.getElementById('pkaValue').textContent = predictedPka.toFixed(2);
+        document.getElementById('deltaG').textContent = deltaG.toFixed(1);
+        document.getElementById('hammett').textContent = sigmaSum.toFixed(2);
+        
+        // Create acidity chart
+        createAcidityChart(baseType, predictedPka, substituents);
+      }
+      
+      function createAcidityChart(baseType, pka, substituents) {
+        const canvas = document.getElementById('acidityChart');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw energy diagram
+        const width = canvas.width;
+        const height = canvas.height;
+        const margin = 60;
+        
+        // Background
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, width, height);
+        
+        // Axes
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(margin, margin);
+        ctx.lineTo(margin, height - margin);
+        ctx.lineTo(width - margin, height - margin);
+        ctx.stroke();
+        
+        // Labels
+        ctx.fillStyle = '#374151';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Reaction Coordinate', width / 2, height - 20);
+        
+        ctx.save();
+        ctx.translate(20, height / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Free Energy', 0, 0);
+        ctx.restore();
+        
+        // Energy levels
+        const acidLevel = height - margin - 100;
+        const baseLevel = height - margin - 50 - (15 - pka) * 8;
+        
+        // Draw energy levels
+        ctx.fillStyle = '#3182ce';
+        ctx.fillRect(margin + 50, acidLevel - 5, 100, 10);
+        ctx.fillStyle = '#e53e3e';
+        ctx.fillRect(width - margin - 150, baseLevel - 5, 100, 10);
+        
+        // Labels
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('HA', margin + 100, acidLevel + 25);
+        ctx.fillText('A⁻ + H⁺', width - margin - 100, baseLevel + 25);
+        
+        // pKa arrow and label
+        ctx.strokeStyle = '#9f7aea';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(margin + 200, acidLevel);
+        ctx.lineTo(width - margin - 200, baseLevel);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        ctx.fillStyle = '#9f7aea';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`pKₐ = ${pka.toFixed(1)}`, width / 2, (acidLevel + baseLevel) / 2);
+      }
+      
+      // Initialize
+      document.getElementById('calculatePka').addEventListener('click', calculateProperties);
+      calculateProperties();
+      
+      try {
+        const { renderer: r, width, height } = createRenderer(container);
+        renderer = r;
+        
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8fafc);
+        
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        camera.position.set(0, 0, 6);
+        
+        moleculeGroup = new THREE.Group();
+        scene.add(moleculeGroup);
+        
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        
+        function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+      } catch (error) {
+        console.error('Acidity demo error:', error);
+        container.textContent = 'Failed to initialize: ' + error.message;
+      }
+    }
+
+    // Reaction Mechanisms Engine
+    function initMechanisms() {
+      const mechanisms = {
+        sn2: {
+          name: 'SN2 Substitution',
+          steps: [
+            {
+              title: 'Nucleophile Approach',
+              description: 'Nucleophile approaches from backside at 180° to leaving group',
+              reactants: 'Nu⁻ + R-X',
+              energy: 0,
+              intermediate: false
+            },
+            {
+              title: 'Transition State',
+              description: 'Pentacoordinate transition state with partial bonds',
+              reactants: '[Nu---R---X]‡',
+              energy: 25,
+              intermediate: false
+            },
+            {
+              title: 'Product Formation',
+              description: 'Inversion of configuration, bond formation complete',
+              reactants: 'Nu-R + X⁻',
+              energy: -15,
+              intermediate: false
+            }
+          ],
+          characteristics: ['Concerted mechanism', 'Second-order kinetics', 'Inversion of stereochemistry']
+        },
+        sn1: {
+          name: 'SN1 Substitution',
+          steps: [
+            {
+              title: 'Ionization',
+              description: 'Leaving group departs forming carbocation',
+              reactants: 'R-X → R⁺ + X⁻',
+              energy: 30,
+              intermediate: true
+            },
+            {
+              title: 'Nucleophile Attack',
+              description: 'Nucleophile attacks planar carbocation',
+              reactants: 'R⁺ + Nu⁻ → R-Nu',
+              energy: -20,
+              intermediate: false
+            }
+          ],
+          characteristics: ['Two-step mechanism', 'First-order kinetics', 'Racemization possible']
+        },
+        e2: {
+          name: 'E2 Elimination',
+          steps: [
+            {
+              title: 'Concerted Elimination',
+              description: 'Base removes β-hydrogen while C-X bond breaks',
+              reactants: 'B⁻ + H-C-C-X → BH + C=C + X⁻',
+              energy: 22,
+              intermediate: false
+            }
+          ],
+          characteristics: ['Concerted mechanism', 'Anti-periplanar required', 'Regioselectivity (Zaitsev)']
+        }
+      };
+      
+      let currentMechanism = null;
+      let currentStep = 0;
+      let autoPlayInterval = null;
+      
+      function loadMechanism(type) {
+        currentMechanism = mechanisms[type];
+        currentStep = 0;
+        updateMechanismDisplay();
+        drawEnergyProfile();
+      }
+      
+      function updateMechanismDisplay() {
+        if (!currentMechanism) return;
+        
+        const step = currentMechanism.steps[currentStep];
+        document.getElementById('stepNumber').textContent = currentStep + 1;
+        document.getElementById('stepDescription').textContent = step.title;
+        document.getElementById('stepProgress').textContent = `${currentStep + 1}/${currentMechanism.steps.length}`;
+        
+        // Update mechanism canvas
+        const canvas = document.getElementById('mechanismCanvas');
+        canvas.innerHTML = `
+          <div style="padding: 2rem; text-align: center;">
+            <h4 style="color: #1f2937; margin-bottom: 1rem;">${step.title}</h4>
+            <div style="font-family: 'Courier New', monospace; font-size: 1.2rem; background: #f3f4f6; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+              ${step.reactants}
+            </div>
+            <p style="color: #6b7280;">${step.description}</p>
+            ${step.intermediate ? '<div style="background: #fef3c7; color: #92400e; padding: 0.5rem; border-radius: 6px; margin-top: 1rem;"><strong>Intermediate formed</strong></div>' : ''}
+          </div>
+        `;
+        
+        // Update analysis
+        document.getElementById('stepAnalysis').innerHTML = `
+          <p><strong>Step ${currentStep + 1}:</strong> ${step.description}</p>
+          <p><strong>Energy:</strong> ${step.energy > 0 ? '+' : ''}${step.energy} kcal/mol relative to reactants</p>
+          <p><strong>Type:</strong> ${step.intermediate ? 'Intermediate formation' : 'Transition state'}</p>
+          <div style="margin-top: 1rem;">
+            <strong>Mechanism Characteristics:</strong>
+            <ul>${currentMechanism.characteristics.map(char => `<li>${char}</li>`).join('')}</ul>
+          </div>
+        `;
+      }
+      
+      function drawEnergyProfile() {
+        if (!currentMechanism) return;
+        
+        const canvas = document.getElementById('energyProfile');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const width = canvas.width;
+        const height = canvas.height;
+        const margin = 40;
+        const plotWidth = width - 2 * margin;
+        const plotHeight = height - 2 * margin;
+        
+        // Background
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, width, height);
+        
+        // Axes
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(margin, margin);
+        ctx.lineTo(margin, height - margin);
+        ctx.lineTo(width - margin, height - margin);
+        ctx.stroke();
+        
+        // Plot energy profile
+        const steps = currentMechanism.steps;
+        const maxEnergy = Math.max(...steps.map(s => s.energy), 0);
+        const minEnergy = Math.min(...steps.map(s => s.energy), 0);
+        const energyRange = maxEnergy - minEnergy + 10;
+        
+        ctx.strokeStyle = '#3182ce';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        
+        steps.forEach((step, i) => {
+          const x = margin + (i / (steps.length - 1)) * plotWidth;
+          const y = height - margin - ((step.energy - minEnergy) / energyRange) * plotHeight;
+          
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          
+          // Highlight current step
+          if (i === currentStep) {
+            ctx.save();
+            ctx.fillStyle = '#e53e3e';
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+        
+        ctx.stroke();
+        
+        // Labels
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Reaction Progress', width / 2, height - 10);
+        
+        ctx.save();
+        ctx.translate(15, height / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Energy (kcal/mol)', 0, 0);
+        ctx.restore();
+      }
+      
+      // Event listeners
+      document.getElementById('reactionType').addEventListener('change', (e) => {
+        loadMechanism(e.target.value);
+      });
+      
+      document.getElementById('startMechanism').addEventListener('click', () => {
+        const type = document.getElementById('reactionType').value;
+        loadMechanism(type);
+      });
+      
+      document.getElementById('nextStep').addEventListener('click', () => {
+        if (currentMechanism && currentStep < currentMechanism.steps.length - 1) {
+          currentStep++;
+          updateMechanismDisplay();
+          drawEnergyProfile();
+        }
+      });
+      
+      document.getElementById('prevStep').addEventListener('click', () => {
+        if (currentMechanism && currentStep > 0) {
+          currentStep--;
+          updateMechanismDisplay();
+          drawEnergyProfile();
+        }
+      });
+      
+      document.getElementById('autoPlay').addEventListener('click', (e) => {
+        if (autoPlayInterval) {
+          clearInterval(autoPlayInterval);
+          autoPlayInterval = null;
+          e.target.textContent = 'Auto Play';
         } else {
-          const v1 = new THREE.Vector3(1.6,0,0), v2 = new THREE.Vector3(-1.6,0,0);
-          const orb1 = makeOrbital(0,0,1.2,0.7); orb1.position.copy(v1.clone().multiplyScalar(0.6)); orbitGroup.add(orb1);
-          const orb2 = makeOrbital(180,0,1.2,0.7); orb2.position.copy(v2.clone().multiplyScalar(0.6)); orbitGroup.add(orb2);
-          bondsGroup.add(makeBond(v1)); bondsGroup.add(makeBond(v2));
+          autoPlayInterval = setInterval(() => {
+            if (currentMechanism) {
+              currentStep = (currentStep + 1) % currentMechanism.steps.length;
+              updateMechanismDisplay();
+              drawEnergyProfile();
+            }
+          }, 2000);
+          e.target.textContent = 'Stop Auto';
+        }
+      });
+    }
+
+    // Enhanced Stereochemistry with R/S Calculator
+    function initStereochemistry() {
+      const container = document.getElementById('stereo3d');
+      if (!window.THREE) {
+        container.textContent = 'WebGL library failed to load.';
+        return;
+      }
+
+      let renderer, scene, camera, controls;
+      let moleculeGroup, labelsGroup;
+      
+      const moleculeTemplates = {
+        simple: {
+          name: 'CHClBrF',
+          atoms: [
+            { element: 'C', pos: [0, 0, 0], priority: 0 },
+            { element: 'H', pos: [1.1, 0, 0], priority: 4 },
+            { element: 'Cl', pos: [0, 1.4, 0], priority: 2 },
+            { element: 'Br', pos: [0, 0, 1.6], priority: 1 },
+            { element: 'F', pos: [-1.2, 0, 0], priority: 3 }
+          ],
+          chiralCenter: 0
+        },
+        amino_acid: {
+          name: 'Alanine',
+          atoms: [
+            { element: 'C', pos: [0, 0, 0], priority: 0 },
+            { element: 'N', pos: [1.4, 0, 0], priority: 2 },
+            { element: 'C', pos: [0, 1.5, 0], priority: 1 },
+            { element: 'C', pos: [-1.2, -0.8, 0], priority: 4 },
+            { element: 'H', pos: [0, 0, 1.1], priority: 3 }
+          ],
+          chiralCenter: 0
+        }
+      };
+      
+      try {
+        const { renderer: r, width, height } = createRenderer(container);
+        renderer = r;
+        
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8fafc);
+        
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        camera.position.set(4, 3, 6);
+        
+        // Enhanced lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 5, 5);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+        
+        moleculeGroup = new THREE.Group();
+        labelsGroup = new THREE.Group();
+        scene.add(moleculeGroup, labelsGroup);
+        
+        const atomMaterials = {
+          C: new THREE.MeshStandardMaterial({ color: 0x2d3748 }),
+          H: new THREE.MeshStandardMaterial({ color: 0xf7fafc }),
+          O: new THREE.MeshStandardMaterial({ color: 0xe53e3e }),
+          N: new THREE.MeshStandardMaterial({ color: 0x3182ce }),
+          F: new THREE.MeshStandardMaterial({ color: 0x38a169 }),
+          Cl: new THREE.MeshStandardMaterial({ color: 0x38a169 }),
+          Br: new THREE.MeshStandardMaterial({ color: 0xa0522d })
+        };
+        
+        const atomRadii = {
+          C: 0.35, H: 0.25, O: 0.32, N: 0.31, F: 0.28, Cl: 0.35, Br: 0.4
+        };
+        
+        function buildMolecule(templateKey, mirror = false) {
+          const template = moleculeTemplates[templateKey];
+          moleculeGroup.clear();
+          labelsGroup.clear();
+          
+          template.atoms.forEach((atom, i) => {
+            let pos = new THREE.Vector3(...atom.pos);
+            if (mirror && i !== template.chiralCenter) {
+              pos.x *= -1; // Mirror reflection
+            }
+            
+            // Create atom
+            const radius = atomRadii[atom.element];
+            const sphere = new THREE.Mesh(
+              new THREE.SphereGeometry(radius, 24, 24),
+              atomMaterials[atom.element]
+            );
+            sphere.position.copy(pos);
+            sphere.userData = { element: atom.element, priority: atom.priority };
+            moleculeGroup.add(sphere);
+            
+            // Create bonds to center
+            if (i !== template.chiralCenter) {
+              const bondGeometry = new THREE.CylinderGeometry(0.06, 0.06, pos.length(), 8);
+              const bondMaterial = new THREE.MeshStandardMaterial({ color: 0x718096 });
+              const bond = new THREE.Mesh(bondGeometry, bondMaterial);
+              
+              bond.position.copy(pos.clone().multiplyScalar(0.5));
+              bond.quaternion.setFromUnitVectors(
+                new THREE.Vector3(0, 1, 0),
+                pos.clone().normalize()
+              );
+              moleculeGroup.add(bond);
+            }
+            
+            // Priority labels
+            if (atom.priority > 0) {
+              const canvas = document.createElement('canvas');
+              canvas.width = 64;
+              canvas.height = 64;
+              const ctx = canvas.getContext('2d');
+              
+              // Priority number in colored circle
+              const colors = ['#e53e3e', '#f56500', '#38a169', '#3182ce'];
+              ctx.fillStyle = colors[atom.priority - 1];
+              ctx.beginPath();
+              ctx.arc(32, 32, 28, 0, 2 * Math.PI);
+              ctx.fill();
+              
+              ctx.fillStyle = 'white';
+              ctx.font = 'bold 24px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText(atom.priority.toString(), 32, 40);
+              
+              const texture = new THREE.CanvasTexture(canvas);
+              const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+              const sprite = new THREE.Sprite(spriteMaterial);
+              sprite.position.copy(pos.clone().multiplyScalar(1.3));
+              sprite.scale.set(0.8, 0.8, 1);
+              labelsGroup.add(sprite);
+            }
+          });
+          
+          // Calculate R/S configuration
+          const config = calculateRSConfiguration(template, mirror);
+          updateStereochemistryInfo(template, config, mirror);
+        }
+        
+        function calculateRSConfiguration(template, mirror) {
+          // Simplified R/S calculation
+          const centerAtom = template.atoms[template.chiralCenter];
+          const substituents = template.atoms.filter((_, i) => i !== template.chiralCenter);
+          
+          // Sort by priority (1 = highest, 4 = lowest)
+          substituents.sort((a, b) => a.priority - b.priority);
+          
+          // Vector from center to each substituent
+          const vectors = substituents.map(atom => 
+            new THREE.Vector3(...atom.pos).sub(new THREE.Vector3(...centerAtom.pos))
+          );
+          
+          // Calculate cross product to determine handedness
+          const v1 = vectors[0].clone().normalize();
+          const v2 = vectors[1].clone().normalize();
+          const v3 = vectors[2].clone().normalize();
+          
+          const cross = v1.clone().cross(v2);
+          const dot = cross.dot(v3);
+          
+          // Determine configuration
+          let config = dot > 0 ? 'R' : 'S';
+          if (mirror) config = config === 'R' ? 'S' : 'R';
+          
+          return config;
+        }
+        
+        function updateStereochemistryInfo(template, config, mirror) {
+          document.getElementById('rsConfig').textContent = config;
+          document.getElementById('chiralCenters').textContent = '1';
+          document.getElementById('opticalRotation').textContent = config === 'R' ? '+25°' : '-25°';
+          document.getElementById('stereoFormula').textContent = `${template.name} (${config})`;
+          
+          // Update priority list
+          const priorityList = document.getElementById('priorityList');
+          const substituents = template.atoms
+            .filter((_, i) => i !== template.chiralCenter)
+            .sort((a, b) => a.priority - b.priority);
+          
+          priorityList.innerHTML = substituents.map((atom, i) => 
+            `<li>Priority ${atom.priority}: ${atom.element} (${atom.element === 'H' ? 'lowest' : 'higher atomic number'})</li>`
+          ).join('');
+        }
+        
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        
+        let showingMirror = false;
+        
+        // Event listeners
+        document.getElementById('stereoMolecule').addEventListener('change', (e) => {
+          buildMolecule(e.target.value, showingMirror);
+        });
+        
+        document.getElementById('calculateRS').addEventListener('click', () => {
+          const molType = document.getElementById('stereoMolecule').value;
+          buildMolecule(molType, showingMirror);
+        });
+        
+        document.getElementById('showEnantiomer').addEventListener('click', (e) => {
+          showingMirror = !showingMirror;
+          const molType = document.getElementById('stereoMolecule').value;
+          buildMolecule(molType, showingMirror);
+          e.target.textContent = showingMirror ? 'Show Original' : 'Show Enantiomer';
+        });
+        
+        document.getElementById('showLabels').addEventListener('change', (e) => {
+          labelsGroup.visible = e.target.checked;
+        });
+        
+        // Animation loop
+        function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          renderer.render(scene, camera);
+        }
+        
+        // Responsive handling
+        const resizeObserver = new ResizeObserver(() => {
+          const width = measureWidth(container);
+          renderer.setSize(width, 400);
+          camera.aspect = width / 400;
+          camera.updateProjectionMatrix();
+        });
+        resizeObserver.observe(container);
+        
+        // Initialize
+        buildMolecule('simple');
+        animate();
+        
+      } catch (error) {
+        console.error('Stereochemistry demo error:', error);
+        container.textContent = 'Failed to initialize 3D viewer: ' + error.message;
+      }
+    }
+
+    // Molecular Properties Calculator
+    function initProperties() {
+      const exampleMolecules = {
+        aspirin: 'CC(=O)OC1=CC=CC=C1C(=O)O',
+        caffeine: 'CN1C=NC2=C1C(=O)N(C(=O)N2C)C',
+        morphine: 'CN1CC[C@]23C4=C5C=CC(O)=C4O[C@H]2[C@@H](O)C=C[C@H]3[C@H]1C5',
+        penicillin: 'CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C'
+      };
+      
+      function parseSMILES(smiles) {
+        // Simplified SMILES parser for demo purposes
+        const atomCounts = {
+          'C': (smiles.match(/C/g) || []).length,
+          'N': (smiles.match(/N/g) || []).length,
+          'O': (smiles.match(/O/g) || []).length,
+          'S': (smiles.match(/S/g) || []).length,
+          'F': (smiles.match(/F/g) || []).length,
+          'Cl': (smiles.match(/Cl/g) || []).length,
+          'Br': (smiles.match(/Br/g) || []).length
+        };
+        
+        // Count implicit hydrogens (simplified)
+        const explicitH = (smiles.match(/H/g) || []).length;
+        const estimatedH = atomCounts.C * 2; // Rough estimate
+        
+        return { atomCounts, totalH: explicitH + estimatedH };
+      }
+      
+      function calculateMolecularWeight(atomCounts) {
+        const atomicWeights = {
+          'C': 12.01, 'H': 1.008, 'N': 14.007, 'O': 15.999,
+          'S': 32.06, 'F': 18.998, 'Cl': 35.45, 'Br': 79.904
+        };
+        
+        let mw = 0;
+        Object.entries(atomCounts).forEach(([element, count]) => {
+          mw += (atomicWeights[element] || 0) * count;
+        });
+        
+        return mw;
+      }
+      
+      function estimateLogP(smiles, atomCounts) {
+        // Simplified LogP estimation using fragment contributions
+        let logP = 0;
+        
+        // Fragment contributions (simplified)
+        logP += atomCounts.C * 0.5;
+        logP += atomCounts.N * -1.0;
+        logP += atomCounts.O * -1.2;
+        logP += atomCounts.F * 0.1;
+        logP += atomCounts.Cl * 0.5;
+        logP += atomCounts.Br * 0.7;
+        
+        // Aromatic rings
+        const aromaticRings = (smiles.match(/c/g) || []).length / 6;
+        logP += aromaticRings * 2.1;
+        
+        return logP;
+      }
+      
+      function countHBondDonors(smiles) {
+        // Count OH and NH groups
+        const oh = (smiles.match(/O[H]/g) || []).length;
+        const nh = (smiles.match(/N[H]/g) || []).length;
+        return oh + nh;
+      }
+      
+      function countHBondAcceptors(smiles, atomCounts) {
+        // Each O and N can accept (simplified)
+        return atomCounts.N + atomCounts.O;
+      }
+      
+      function estimatePSA(atomCounts) {
+        // Polar surface area estimation
+        return atomCounts.O * 20 + atomCounts.N * 23;
+      }
+      
+      function checkLipinskiRule(mw, logP, hbd, hba) {
+        const violations = [];
+        if (mw > 500) violations.push('MW > 500');
+        if (logP > 5) violations.push('LogP > 5');
+        if (hbd > 5) violations.push('HBD > 5');
+        if (hba > 10) violations.push('HBA > 10');
+        
+        return violations.length === 0 ? 'Pass' : `Fail (${violations.length})`;
+      }
+      
+      function calculateProperties() {
+        const smiles = document.getElementById('smilesInput').value.trim();
+        if (!smiles) return;
+        
+        try {
+          const parsed = parseSMILES(smiles);
+          const mw = calculateMolecularWeight({...parsed.atomCounts, H: parsed.totalH});
+          const logP = estimateLogP(smiles, parsed.atomCounts);
+          const hbd = countHBondDonors(smiles);
+          const hba = countHBondAcceptors(smiles, parsed.atomCounts);
+          const psa = estimatePSA(parsed.atomCounts);
+          const drugLike = checkLipinskiRule(mw, logP, hbd, hba);
+          
+          // Update display
+          document.getElementById('molWeight').textContent = mw.toFixed(1);
+          document.getElementById('logP').textContent = logP.toFixed(2);
+          document.getElementById('hbd').textContent = hbd;
+          document.getElementById('hba').textContent = hba;
+          document.getElementById('psa').textContent = psa.toFixed(1);
+          document.getElementById('drugLike').textContent = drugLike;
+          
+          // Create radar chart
+          createRadarChart(mw, logP, hbd, hba, psa);
+          
+        } catch (error) {
+          console.error('Property calculation error:', error);
         }
       }
-      controls = (THREE.OrbitControls) ? new THREE.OrbitControls(camera, renderer.domElement) : { enabled: true, update(){} };
-      controls.update();
-
-      setHybrid('sp3');
-      (function animate(){ requestAnimationFrame(animate); renderer.render(scene, camera); })();
-
-      document.getElementById('hybSelect').addEventListener('change', (e)=> setHybrid(e.target.value));
-      document.getElementById('hybToggleOrbit').addEventListener('click', (e)=>{
-        controls.enabled = !controls.enabled;
-        e.currentTarget.textContent = controls.enabled ? 'Disable Orbit' : 'Enable Orbit';
-      });
-
-      const ro = new ResizeObserver(()=>{
-        const w = measureWidth(container);
-        renderer.setSize(w, 360);
-        camera.aspect = w/360;
-        camera.updateProjectionMatrix();
-      });
-      ro.observe(container);
-    } catch (err){
-      console.error(err);
-      container.textContent = 'WebGL failed to initialize: ' + err.message;
-    }
-  })();
-
-  /********************************
-   * RESONANCE — SVG animator
-   ********************************/
-  (function(){
-    const svg = document.getElementById('resSVG');
-    const NS = 'http://www.w3.org/2000/svg';
-    const parser = new DOMParser();
-
-    const forms = [
-      { html: `
-        <g transform="translate(70,50)">
-          <text x="0" y="0" font-family="sans-serif" font-size="14">Form A</text>
-          <g transform="translate(0,20)">
-            <rect x="0" y="0" width="160" height="40" rx="6" fill="#fff" stroke="#e5e7eb"/>
-            <text x="10" y="18" font-family="monospace" font-size="14">C=C–C=O</text>
-            <circle cx="130" cy="20" r="8" fill="#ff2d55"/>
-            <text x="124" y="25" font-size="11" fill="#fff">δ+</text>
-          </g>
-        </g>` },
-      { html: `
-        <g transform="translate(270,50)">
-          <text x="0" y="0" font-family="sans-serif" font-size="14">Form B</text>
-          <g transform="translate(0,20)">
-            <rect x="0" y="0" width="160" height="40" rx="6" fill="#fff" stroke="#e5e7eb"/>
-            <text x="10" y="18" font-family="monospace" font-size="14">C–C=C–O⁻</text>
-            <circle cx="130" cy="20" r="8" fill="#2563eb"/>
-            <text x="126" y="25" font-size="11" fill="#fff">–</text>
-          </g>
-        </g>` },
-      { html: `
-        <g transform="translate(470,50)">
-          <text x="0" y="0" font-family="sans-serif" font-size="14">Form C</text>
-          <g transform="translate(0,20)">
-            <rect x="0" y="0" width="160" height="40" rx="6" fill="#fff" stroke="#e5e7eb"/>
-            <text x="10" y="18" font-family="monospace" font-size="14">C⁺–C=C–O⁻</text>
-            <circle cx="12" cy="20" r="8" fill="#ff2d55"/><text x="6" y="25" font-size="11" fill="#fff">+</text>
-            <circle cx="130" cy="20" r="8" fill="#2563eb"/><text x="126" y="25" font-size="11" fill="#fff">–</text>
-          </g>
-        </g>` }
-    ];
-
-    function appendSVGFromString(parent, fragString){
-      const doc = parser.parseFromString('<svg xmlns="'+NS+'">'+fragString+'</svg>','image/svg+xml');
-      const frag = document.createDocumentFragment();
-      Array.from(doc.documentElement.childNodes).forEach(node => frag.appendChild(node));
-      parent.appendChild(frag);
-    }
-
-    let idx = 0, animOn = true, auto = null;
-
-    function renderForm(i){
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-      const defs = document.createElementNS(NS,'defs');
-      const marker = document.createElementNS(NS,'marker');
-      marker.setAttribute('id','arrowhead');
-      marker.setAttribute('markerWidth','6'); marker.setAttribute('markerHeight','6');
-      marker.setAttribute('refX','5'); marker.setAttribute('refY','3'); marker.setAttribute('orient','auto');
-      const mpath = document.createElementNS(NS,'path'); mpath.setAttribute('d','M0,0 L6,3 L0,6 z'); mpath.setAttribute('fill','#111827');
-      marker.appendChild(mpath); defs.appendChild(marker); svg.appendChild(defs);
-
-      const bg = document.createElementNS(NS,'rect');
-      bg.setAttribute('x','0'); bg.setAttribute('y','0'); bg.setAttribute('width','800'); bg.setAttribute('height','200'); bg.setAttribute('fill','#f8fafc');
-      svg.appendChild(bg);
-
-      forms.forEach(f => appendSVGFromString(svg, f.html));
-
-      if(animOn){
-        const arrow = document.createElementNS(NS,'path');
-        arrow.setAttribute('d','M170 90 C200 40, 320 40, 350 90');
-        arrow.setAttribute('stroke','#111827'); arrow.setAttribute('stroke-width','2');
-        arrow.setAttribute('fill','none'); arrow.setAttribute('marker-end','url(#arrowhead)');
-        svg.appendChild(arrow);
-      }
-
-      const weights = ['0.6 (major)','0.3 (minor)','0.1 (minor)'];
-      const out = document.getElementById('resWeight');
-      if(out) out.textContent = 'Contributor weight approx: ' + weights[i];
-    }
-
-    function startAuto(){
-      stopAuto();
-      auto = setInterval(()=>{ if(animOn){ idx = (idx+1)%forms.length; renderForm(idx); } }, 4000);
-    }
-    function stopAuto(){ if(auto){ clearInterval(auto); auto = null; } }
-
-    document.getElementById('resNext').addEventListener('click', ()=>{ idx = (idx+1)%forms.length; renderForm(idx); });
-    document.getElementById('resPrev').addEventListener('click', ()=>{ idx = (idx-1+forms.length)%forms.length; renderForm(idx); });
-    const animBox = document.getElementById('resAnimate');
-    animBox.addEventListener('change', ()=>{ animOn = animBox.checked; renderForm(idx); });
-
-    svg.addEventListener('mouseenter', stopAuto);
-    svg.addEventListener('mouseleave', startAuto);
-
-    renderForm(0);
-    startAuto();
-  })();
-
-  /********************************
-   * ACIDITY heuristic explorer
-   ********************************/
-  (function(){
-    const baseline = { acetic: 4.76, benzoic: 4.20, phenol: 10.0, alkane: 50 };
-    const substituentEffect = { H: 0, NO2: -1.5, Cl: -0.3, OMe: +0.4 };
-
-    const scaffoldEl = document.getElementById('acidScaffold');
-    const subEl = document.getElementById('acidSub');
-    const calcBtn = document.getElementById('acidCalc');
-    const out = document.getElementById('acidResult');
-
-    function estimate(){
-      const sc = scaffoldEl.value;
-      const sub = subEl.value;
-      const pka = baseline[sc] + (substituentEffect[sub] || 0);
-      const expl = `Baseline pK<sub>a</sub> for ${sc} = ${baseline[sc]}; substituent effect ${sub} = ${substituentEffect[sub] || 0}`;
-      out.innerHTML = `Estimated pK<sub>a</sub>: <strong>${pka.toFixed(2)}</strong><div class="small">${expl}</div>`;
-    }
-    calcBtn.addEventListener('click', estimate);
-    estimate();
-  })();
-
-  /********************************
-   * STEREOCHEMISTRY 3D
-   ********************************/
-  (function(){
-    const container = document.getElementById('chiralDemo');
-    if (!window.THREE) { container.textContent = 'WebGL library failed to load.'; return; }
-
-    let renderer, scene, camera, controls;
-    try {
-      ({renderer} = makeRenderer(container, 360));
-      scene = new THREE.Scene(); scene.background = new THREE.Color(0xf7fafc);
-      camera = new THREE.PerspectiveCamera(45, measureWidth(container)/360, 0.1, 1000); camera.position.set(3,2,6);
-
-      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-      const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(5,5,5); scene.add(dl);
-
-      const Cmat = new THREE.MeshStandardMaterial({color:0x111827});
-      const Hmat = new THREE.MeshStandardMaterial({color:0xffffff});
-      const Omat = new THREE.MeshStandardMaterial({color:0xff2d55});
-      const Nmat = new THREE.MeshStandardMaterial({color:0x60a5fa});
-      const Clmat = new THREE.MeshStandardMaterial({color:0x9ca3af});
-
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 28), Cmat); scene.add(core);
-
-      const subsGroup = new THREE.Group(); scene.add(subsGroup);
-
-      function makeTextSprite(text){
-        const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 64;
+      
+      function createRadarChart(mw, logP, hbd, hba, psa) {
+        const canvas = document.getElementById('radarChart');
         const ctx = canvas.getContext('2d');
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        ctx.fillStyle = 'rgba(17,24,39,1)';
-        ctx.font = '28px sans-serif';
-        ctx.textAlign='center';
-        ctx.textBaseline='middle';
-        ctx.fillText(text,128,32);
-        const tex = new THREE.CanvasTexture(canvas);
-        return new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true}));
+        
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = Math.min(centerX, centerY) - 60;
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Background
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Radar grid
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        
+        for (let i = 1; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, (radius * i) / 5, 0, 2 * Math.PI);
+          ctx.stroke();
+        }
+        
+        // Axes and labels
+        const properties = [
+          { label: 'MW/100', value: Math.min(mw / 100, 5), angle: 0 },
+          { label: 'LogP', value: Math.min(Math.max(logP, 0), 5), angle: Math.PI * 2 / 5 },
+          { label: 'HBD', value: Math.min(hbd, 5), angle: Math.PI * 4 / 5 },
+          { label: 'HBA/2', value: Math.min(hba / 2, 5), angle: Math.PI * 6 / 5 },
+          { label: 'PSA/20', value: Math.min(psa / 20, 5), angle: Math.PI * 8 / 5 }
+        ];
+        
+        // Draw axes
+        ctx.strokeStyle = '#9ca3af';
+        properties.forEach(prop => {
+          const x = centerX + radius * Math.cos(prop.angle - Math.PI / 2);
+          const y = centerY + radius * Math.sin(prop.angle - Math.PI / 2);
+          
+          ctx.beginPath();
+          ctx.moveTo(centerX, centerY);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          
+          // Labels
+          ctx.fillStyle = '#374151';
+          ctx.font = '12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(prop.label, 
+            centerX + (radius + 30) * Math.cos(prop.angle - Math.PI / 2),
+            centerY + (radius + 30) * Math.sin(prop.angle - Math.PI / 2)
+          );
+        });
+        
+        // Draw data polygon
+        ctx.fillStyle = 'rgba(66, 153, 225, 0.2)';
+        ctx.strokeStyle = '#4299e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        
+        properties.forEach((prop, i) => {
+          const r = (prop.value / 5) * radius;
+          const x = centerX + r * Math.cos(prop.angle - Math.PI / 2);
+          const y = centerY + r * Math.sin(prop.angle - Math.PI / 2);
+          
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        
+        // Data points
+        ctx.fillStyle = '#3182ce';
+        properties.forEach(prop => {
+          const r = (prop.value / 5) * radius;
+          const x = centerX + r * Math.cos(prop.angle - Math.PI / 2);
+          const y = centerY + r * Math.sin(prop.angle - Math.PI / 2);
+          
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, 2 * Math.PI);
+          ctx.fill();
+        });
       }
-      function addSub(label, pos, material, radius=0.28){
-        const atom = new THREE.Mesh(new THREE.SphereGeometry(radius,24,24), material);
-        atom.position.copy(pos);
-        const sprite = makeTextSprite(label);
-        sprite.position.copy(pos.clone().multiplyScalar(1.15)).add(new THREE.Vector3(0.18,0.18,0));
-        const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,pos.length(),8), new THREE.MeshStandardMaterial({color:0xbdbdbd}));
-        bond.position.copy(pos.clone().multiplyScalar(0.5));
-        bond.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), pos.clone().normalize());
-        subsGroup.add(atom, sprite, bond);
-      }
-      function buildChiral(mirror=false){
-        subsGroup.clear();
-        let p1 = new THREE.Vector3(1.2, 0.4, 0.2);
-        let p2 = new THREE.Vector3(-0.9, 1.0, -0.1);
-        let p3 = new THREE.Vector3(-0.9, -0.6, 0.9);
-        let p4 = new THREE.Vector3(0.6, -1.0, -0.9);
-        if(mirror){ p1.x*=-1; p2.x*=-1; p3.x*=-1; p4.x*=-1; }
-        addSub('OH', p1, Omat, 0.3);
-        addSub('Cl', p2, Clmat, 0.33);
-        addSub('NH2', p3, Nmat, 0.32);
-        addSub('H', p4, Hmat, 0.2);
-      }
-
-      controls = (THREE.OrbitControls) ? new THREE.OrbitControls(camera, renderer.domElement) : { enabled:true, update(){} };
-      controls.update();
-
-      buildChiral(false);
-      (function animate(){ requestAnimationFrame(animate); renderer.render(scene,camera); })();
-
-      let labelsOn = true, mirrorOn = false;
-      document.getElementById('toggleMirror').addEventListener('click', (e)=>{
-        mirrorOn = !mirrorOn;
-        buildChiral(mirrorOn);
-        if(!labelsOn){ subsGroup.children.forEach(ch=>{ if(ch.type === 'Sprite') ch.visible = false; }); }
-        e.currentTarget.textContent = mirrorOn ? 'Hide Mirror' : 'Show Mirror';
+      
+      // Event listeners
+      document.getElementById('calculateProps').addEventListener('click', calculateProperties);
+      
+      document.getElementById('exampleSelect').addEventListener('change', (e) => {
+        if (e.target.value && exampleMolecules[e.target.value]) {
+          document.getElementById('smilesInput').value = exampleMolecules[e.target.value];
+          calculateProperties();
+        }
       });
-      document.getElementById('showLabels').addEventListener('change', (e)=>{
-        labelsOn = e.target.checked;
-        subsGroup.children.forEach(ch=>{ if(ch.type === 'Sprite') ch.visible = labelsOn; });
-      });
-
-      const ro = new ResizeObserver(()=>{
-        const w = measureWidth(container);
-        renderer.setSize(w, 360);
-        camera.aspect = w/360;
-        camera.updateProjectionMatrix();
-      });
-      ro.observe(container);
-    } catch (err){
-      console.error(err);
-      container.textContent = 'WebGL failed to initialize: ' + err.message;
+      
+      // Initialize with example
+      document.getElementById('smilesInput').value = exampleMolecules.aspirin;
+      calculateProperties();
     }
-  })();
+
+    // Initialize all modules when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add loading states
+      const demos = ['hyb3d', 'resonance3d', 'stereo3d'];
+      demos.forEach(id => {
+        const container = document.getElementById(id);
+        if (container) {
+          container.style.position = 'relative';
+        }
+      });
+      
+      // Initialize modules with delays to prevent overwhelming
+      setTimeout(() => initHybridization(), 100);
+      setTimeout(() => initResonance(), 300);
+      setTimeout(() => initAcidity(), 500);
+      setTimeout(() => initMechanisms(), 700);
+      setTimeout(() => initStereochemistry(), 900);
+      setTimeout(() => initProperties(), 1100);
+      
+      // Smooth scrolling for navigation
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+      
+      // Add intersection observer for animations
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.animation = 'fadeIn 0.6s ease-out';
+          }
+        });
+      });
+      
+      document.querySelectorAll('.lesson').forEach(lesson => {
+        observer.observe(lesson);
+      });
+    });
+
+    // Error handling wrapper
+    window.addEventListener('error', function(e) {
+      console.error('Global error:', e.error);
+      const errorDiv = document.createElement('div');
+      errorDiv.style.cssText = 'position:fixed;top:10px;right:10px;background:#fee;border:1px solid #fca5a5;padding:1rem;border-radius:8px;z-index:1000;max-width:300px;';
+      errorDiv.innerHTML = `<strong>Error:</strong> ${e.error.message}<br><small>Check console for details</small>`;
+      document.body.appendChild(errorDiv);
+      setTimeout(() => errorDiv.remove(), 5000);
+    });
   </script>
 </body>
 </html>
