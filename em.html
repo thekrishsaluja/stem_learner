@@ -88,7 +88,7 @@
         <div class="demo">
           <div class="demo-controls">
             <label>Current I (A): <input id="currentSlider" type="range" min="-10" max="10" step="1" value="5"><span id="currentVal">+5 A</span></label>
-            <label><input id="wireOut" type="checkbox" checked> <span>Wire out of page (•). Uncheck = into page (×)</span></label>
+            <label><input id="wireOut" type="checkbox" checked> <span>Positive current flows out of page (•). Uncheck = into page (×)</span></label>
           </div>
           <canvas id="magneticCanvas" width="520" height="360"></canvas>
           <p class="small">Concentric circles represent B. Arrow direction flips with current direction. Intensity grows with |I|.</p>
@@ -110,7 +110,7 @@
             <canvas id="emfCanvas" width="360" height="260" title="Emf vs time"></canvas>
           </div>
           <div class="readout" id="faradayReadout">θ = 0.0 rad, Φ = 0.00 Wb, emf = 0.00 V</div>
-          <p class="small">When ω=0 you can click‑drag on the coil to set θ manually.</p>
+          <p class="small">With Auto rotate off (or ω=0) you can click‑drag on the coil to set θ manually.</p>
         </div>
       </div>
     </section>
@@ -194,14 +194,16 @@
       const r = Math.hypot(dx,dy);
       if(r > 1){
         const rhatx = dx/r, rhaty = dy/r;
-        const Fmag = (k * a.q * b.q) / (r*r);
-        // scale to pixels for arrow viz
-        const vizScale = 0.000002; // tuned for canvas size
-        const fx = Fmag * rhatx, fy = Fmag * rhaty;
-        // force on b due to a
-        drawArrow(cctx, b.x, b.y, b.x + fx*vizScale, b.y + fy*vizScale, '#111');
-        // equal/opposite on a
-        drawArrow(cctx, a.x, a.y, a.x - fx*vizScale, a.y - fy*vizScale, '#111');
+        const rMeters = r / 100; // 100 px = 1 m
+        const Fmag = (k * a.q * b.q) / (rMeters*rMeters);
+        // Arrow length grows with sqrt(|F|), capped so it stays on the canvas; starts at the charge's edge
+        if(Fmag !== 0){
+          const L = Math.min(100, 10 + 20*Math.sqrt(Math.abs(Fmag)/1e10));
+          const s = Math.sign(Fmag); // + = repulsion, − = attraction
+          const x0 = rhatx*s, y0 = rhaty*s;
+          drawArrow(cctx, b.x + x0*chargeR, b.y + y0*chargeR, b.x + x0*(chargeR+L), b.y + y0*(chargeR+L), '#111');
+          drawArrow(cctx, a.x - x0*chargeR, a.y - y0*chargeR, a.x - x0*(chargeR+L), a.y - y0*(chargeR+L), '#111');
+        }
         forceReadout.textContent = `r = ${(r/100).toFixed(2)} m, |F| = ${Math.abs(Fmag).toExponential(2)} N`;
       } else {
         forceReadout.textContent = 'r = — m, |F| = — N';
@@ -272,22 +274,21 @@
           // map this grid point back to Coulomb coordinates to reuse charges
           const gx = x / FIELD_W * COUL_W;
           const gy = y / FIELD_H * COUL_H;
-          let Ex = 0, Ey = 0;
+          let Ex = 0, Ey = 0, onCharge = false;
           for(const ch of charges){
             const dx = gx - ch.x, dy = gy - ch.y;
             const r2 = dx*dx + dy*dy;
             const r = Math.sqrt(r2);
-            if(r < 12) continue;
+            if(r < 12){ onCharge = true; break; }
             const fac = k * ch.q / (r2 * r); // = k q / r^3
             Ex += fac * dx;
             Ey += fac * dy;
           }
           // scale to arrow
           let len = Math.hypot(Ex, Ey);
-          if(len === 0) continue;
-          let scale = 140000; // visual gain
+          if(onCharge || len === 0) continue;
           let ux = Ex/len, uy = Ey/len;
-          let L = fieldNormalize.checked ? step*0.35 : Math.min(step*0.45, Math.log1p(len)*step*0.08);
+          let L = fieldNormalize.checked ? step*0.35 : step*0.6*Math.min(1, Math.sqrt(len/6e6));
           drawArrow(fctx, x, y, x + ux*L, y + uy*L, '#10b981', 6);
         }
       }
@@ -310,6 +311,7 @@
       currentVal.textContent = (I>=0?'+':'')+I+' A';
       const W = magneticCanvas.width, H = magneticCanvas.height;
       const cx = W/2, cy = H/2;
+      const currentOut = (I>=0) === wireOut.checked; // negative current reverses the wire direction
       mctx.clearRect(0,0,W,H);
 
       // wire symbol
@@ -317,7 +319,7 @@
       mctx.translate(cx, cy);
       mctx.strokeStyle = '#111';
       mctx.lineWidth = 2.5;
-      if(wireOut.checked){
+      if(currentOut){
         // dot in circle (out of page)
         mctx.beginPath(); mctx.arc(0,0,12,0,2*Math.PI); mctx.stroke();
         mctx.beginPath(); mctx.arc(0,0,3,0,2*Math.PI); mctx.fillStyle = '#111'; mctx.fill();
@@ -333,22 +335,21 @@
       for(let r = maxR*0.25; r <= maxR; r += maxR*0.15){
         // B magnitude ~ μ0 I / (2π r)
         const B = μ0 * Math.abs(I) / (2*Math.PI * (r/100)); // scaled
-        const alpha = Math.min(0.1 + B*30, 0.9);
+        const alpha = Math.min(0.1 + B*1e5, 0.9);
         mctx.strokeStyle = `rgba(37,99,235,${alpha.toFixed(3)})`;
         mctx.lineWidth = 2;
         mctx.beginPath(); mctx.arc(cx, cy, r, 0, 2*Math.PI); mctx.stroke();
 
         // place arrows around circle to indicate direction
         const nArrows = 10;
-        for(let kIdx=0; kIdx<nArrows; kIdx++){
+        for(let kIdx=0; I !== 0 && kIdx<nArrows; kIdx++){
           const theta = (kIdx/nArrows) * 2*Math.PI;
           // direction: right-hand rule (I out of page => CCW)
-          const dir = (I>=0) === wireOut.checked ? 1 : -1; // CCW if true
-          const t = theta + (dir>0? 0.0 : 0.0);
+          const dir = currentOut ? 1 : -1;
           const ax = cx + r * Math.cos(theta);
           const ay = cy + r * Math.sin(theta);
-          // tangent direction at theta
-          const tx = -Math.sin(theta) * dir, ty = Math.cos(theta) * dir;
+          // tangent direction at theta (canvas y points down, so CCW on screen is (sin, -cos))
+          const tx = Math.sin(theta) * dir, ty = -Math.cos(theta) * dir;
           const L = 12;
           drawArrow(mctx, ax - tx*L*0.6, ay - ty*L*0.6, ax + tx*L*0.6, ay + ty*L*0.6, '#1f2937', 6);
         }
@@ -374,27 +375,43 @@
     const faradayReadout = document.getElementById('faradayReadout');
 
     let theta = 0;
+    let draggingTheta = false;
     let lastTime = performance.now();
     const A = 0.01; // coil area (m^2) arbitrary for pedagogy
+    let prevTheta = 0;
     const trace = []; const maxTrace = emfCanvas.width;
 
     function drawCoil(B, N, ω, dt){
       // update theta
       if(autoRotate.checked) theta += ω * dt;
+      // actual rotation rate, so a stationary coil gives zero emf and dragging gives a real one
+      const dTheta = Math.atan2(Math.sin(theta - prevTheta), Math.cos(theta - prevTheta));
+      const rate = autoRotate.checked && !draggingTheta ? ω : (dt > 0 ? dTheta/dt : 0);
+      prevTheta = theta;
       // draw coil rectangle rotated
       const W = faradayCanvas.width, H = faradayCanvas.height;
       faco.clearRect(0,0,W,H);
       faco.save();
       faco.translate(W/2, H/2);
-      faco.rotate(theta);
-      faco.strokeStyle = '#111'; faco.lineWidth = 2;
-      faco.strokeRect(-80,-50,160,100);
+      // B points into the page (×)
+      if(B > 0){
+        faco.strokeStyle = '#93c5fd'; faco.lineWidth = 1.5;
+        for(let x=-150; x<=150; x+=50) for(let y=-100; y<=100; y+=50){
+          faco.beginPath(); faco.moveTo(x-4,y-4); faco.lineTo(x+4,y+4); faco.moveTo(x-4,y+4); faco.lineTo(x+4,y-4); faco.stroke();
+        }
+      }
+      // Coil turns about the dashed vertical axis: face-on at θ = 0 (max flux), edge-on at 90° (zero flux)
+      const w = 160*Math.cos(theta);
+      faco.fillStyle = 'rgba(37,99,235,0.12)'; faco.fillRect(-w/2,-50,w,100);
+      faco.strokeStyle = '#111'; faco.lineWidth = 3; faco.strokeRect(-w/2,-50,w,100);
+      faco.setLineDash([5,5]); faco.lineWidth = 1;
+      faco.beginPath(); faco.moveTo(0,-80); faco.lineTo(0,80); faco.stroke();
       faco.restore();
 
       // flux and emf
       const Φ = B * A * Math.cos(theta);
-      const emf = - N * (-B * A * Math.sin(theta)) * ω; // d/dt (BA cosθ) = -BA sinθ * dθ/dt
-      faradayReadout.textContent = `θ = ${theta.toFixed(2)} rad, Φ = ${Φ.toFixed(2)} Wb, emf = ${emf.toFixed(2)} V`;
+      const emf = - N * (-B * A * Math.sin(theta)) * rate; // d/dt (BA cosθ) = -BA sinθ * dθ/dt
+      faradayReadout.textContent = `θ = ${theta.toFixed(2)} rad, Φ = ${Φ.toFixed(4)} Wb, emf = ${emf.toFixed(3)} V`;
 
       // update graph
       trace.push(emf);
@@ -407,7 +424,7 @@
       emfctx.beginPath(); emfctx.moveTo(0, gH/2); emfctx.lineTo(gW, gH/2); emfctx.stroke();
 
       // scale to fit
-      const maxAbs = Math.max(1, ...trace.map(v=>Math.abs(v)));
+      const maxAbs = Math.max(0.05, ...trace.map(v=>Math.abs(v)));
       const yscale = (gH*0.4) / maxAbs;
 
       // plot
@@ -443,11 +460,10 @@
     updateFaradayLabels();
 
     // Manual rotation when auto off: click-drag to set theta
-    let draggingTheta = false;
-    faradayCanvas.addEventListener('mousedown', (e)=>{ if(!autoRotate.checked){ draggingTheta = true; setThetaFromEvent(e); }});
+    faradayCanvas.addEventListener('mousedown', (e)=>{ if(!autoRotate.checked || parseFloat(omegaSlider.value) === 0){ draggingTheta = true; setThetaFromEvent(e); }});
     window.addEventListener('mouseup', ()=> draggingTheta=false);
     faradayCanvas.addEventListener('mousemove', (e)=>{ if(draggingTheta) setThetaFromEvent(e); });
-    faradayCanvas.addEventListener('touchstart', (e)=>{ if(!autoRotate.checked){ draggingTheta = true; setThetaFromEvent(e); }}, {passive:false});
+    faradayCanvas.addEventListener('touchstart', (e)=>{ if(!autoRotate.checked || parseFloat(omegaSlider.value) === 0){ draggingTheta = true; setThetaFromEvent(e); }}, {passive:false});
     faradayCanvas.addEventListener('touchmove', (e)=>{ if(draggingTheta){ setThetaFromEvent(e); e.preventDefault(); }}, {passive:false});
     window.addEventListener('touchend', ()=> draggingTheta=false);
 

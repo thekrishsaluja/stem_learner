@@ -422,11 +422,11 @@
           
           <div id="resonanceSteps" class="mechanism-viewer">
             <div class="step-indicator">
-              <div class="step-number">1</div>
-              <div>Draw all valid resonance structures</div>
+              <div class="step-number" id="resonanceStepNumber">1</div>
+              <div id="resonanceStepTitle">Draw all valid resonance structures</div>
             </div>
             <div style="padding: 1rem;">
-              <p>Start with the given structure and systematically move π electrons and lone pairs to generate all possible resonance forms.</p>
+              <p id="resonanceStepText">Start with the given structure and systematically move π electrons and lone pairs to generate all possible resonance forms.</p>
             </div>
           </div>
         </div>
@@ -448,7 +448,7 @@
                   <option value="carboxylic">Carboxylic Acid (R-COOH)</option>
                   <option value="phenol">Phenol (Ar-OH)</option>
                   <option value="alcohol">Alcohol (R-OH)</option>
-                  <option value="amine">Amine (R-NH₂)</option>
+                  <option value="amine">Amine (pKₐ of R-NH₃⁺)</option>
                   <option value="thiol">Thiol (R-SH)</option>
                 </select>
               </label>
@@ -466,17 +466,19 @@
             </div>
             <div class="control-row">
               <label>
-                <strong>Substituents:</strong>
-                <select id="substituent" multiple size="3">
-                  <option value="no2">-NO₂ (para)</option>
-                  <option value="cl">-Cl (para)</option>
-                  <option value="oh">-OH (para)</option>
-                  <option value="ome">-OCH₃ (para)</option>
-                  <option value="cn">-CN (para)</option>
+                <strong>Ring substituent:</strong>
+                <select id="substituent">
+                  <option value="H">None (-H)</option>
+                  <option value="NO2">-NO₂ (para)</option>
+                  <option value="Cl">-Cl (para)</option>
+                  <option value="OH">-OH (para)</option>
+                  <option value="OMe">-OCH₃ (para)</option>
+                  <option value="CN">-CN (para)</option>
                 </select>
               </label>
             </div>
             <button id="calculatePka" class="btn">Calculate Properties</button>
+            <p id="pkaNote" style="color: #6b7280; font-size: 0.9rem; margin-top: 0.5rem;"></p>
           </div>
           
           <div class="property-grid">
@@ -490,7 +492,7 @@
             </div>
             <div class="property-card">
               <div class="property-value" id="hammett">—</div>
-              <div class="property-label">Σ σₚ (Hammett)</div>
+              <div class="property-label">σ (Hammett)</div>
             </div>
           </div>
         </div>
@@ -501,11 +503,12 @@
           
           <div class="notes-section">
             <h4>Calculation Method:</h4>
-            <p>pKₐ = pKₐ⁰ + ρ·Σσ + ΔpKₐ(inductive)</p>
+            <p>pKₐ = pKₐ⁰(R) − ρ·σ</p>
             <ul>
               <li><strong>ρ</strong>: reaction constant (sensitivity to substituents)</li>
-              <li><strong>σ</strong>: Hammett substituent constants</li>
-              <li><strong>ΔpKₐ(inductive)</strong>: through-bond effects</li>
+              <li><strong>σ</strong>: Hammett constant (σₚ for benzoic acids, σₚ⁻ for phenols, anilines and thiophenols)</li>
+              <li><strong>pKₐ⁰(R)</strong>: approximate measured pKₐ of the parent acid with that R group</li>
+              <li>Electron-withdrawing groups (σ &gt; 0) lower the pKₐ</li>
             </ul>
           </div>
         </div>
@@ -592,7 +595,7 @@
                 <select id="stereoMolecule">
                   <option value="simple">Simple Chiral Center</option>
                   <option value="amino_acid">Amino Acid (Alanine)</option>
-                  <option value="sugar">Sugar (Glucose)</option>
+                  <option value="sugar">Sugar (Glucose, C2)</option>
                   <option value="drug">Drug Molecule (Ibuprofen)</option>
                 </select>
               </label>
@@ -600,10 +603,17 @@
             </div>
             <div class="control-row">
               <button id="showEnantiomer" class="btn btn-secondary">Show Enantiomer</button>
+              <label>
+                Priority Labels: <input id="showLabels" type="checkbox" checked />
+              </label>
               <button id="newmanProjection" class="btn btn-secondary">Newman Projection</button>
               <label>
                 Rotate Bonds: <input id="conformer" type="range" min="0" max="360" value="180" />
               </label>
+            </div>
+            <div id="newmanPanel" style="display: none; text-align: center; margin-top: 1rem;">
+              <canvas id="newmanCanvas" width="300" height="240" style="max-width: 100%; background: white; border-radius: 8px;"></canvas>
+              <p id="newmanText" style="color: #6b7280; font-size: 0.9rem;"></p>
             </div>
           </div>
           
@@ -618,7 +628,7 @@
             </div>
             <div class="property-card">
               <div class="property-value" id="opticalRotation">—</div>
-              <div class="property-label">Predicted [α]D</div>
+              <div class="property-label">Known [α]D (approx.)</div>
             </div>
           </div>
         </div>
@@ -671,9 +681,10 @@
                 <option value="aspirin">Aspirin</option>
                 <option value="caffeine">Caffeine</option>
                 <option value="morphine">Morphine</option>
-                <option value="penicillin">Penicillin</option>
+                <option value="penicillin">Penicillin G</option>
               </select>
             </div>
+            <p id="smilesError" style="color: #b91c1c; font-size: 0.9rem;"></p>
           </div>
           
           <div class="property-grid">
@@ -683,7 +694,7 @@
             </div>
             <div class="property-card">
               <div class="property-value" id="logP">—</div>
-              <div class="property-label">LogP</div>
+              <div class="property-label">LogP (rough estimate)</div>
             </div>
             <div class="property-card">
               <div class="property-value" id="hbd">—</div>
@@ -724,8 +735,8 @@
   </main>
 
   <!-- Three.js and Chart.js from CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 
   <script>
@@ -741,7 +752,7 @@
     // Utility functions
     function measureWidth(el) {
       const rect = el.getBoundingClientRect();
-      return Math.max(Math.floor(rect.width) || 0, el.clientWidth || 0, 600);
+      return Math.floor(rect.width) || el.clientWidth || 600;
     }
 
     function createRenderer(container, height = 400) {
@@ -867,12 +878,12 @@
           const orbital = new THREE.Mesh(geometry, material);
           
           if (isPi) {
-            orbital.scale.set(0.6, 0.6, 1.4);
+            orbital.scale.set(0.35, 0.35, 0.6);
           } else {
-            orbital.scale.set(0.8, 0.5, 0.4);
+            orbital.scale.set(0.35, 0.35, 0.8); // long axis (z) points along the bond
           }
           
-          orbital.position.copy(position.clone().multiplyScalar(1.2));
+          orbital.position.copy(position.clone().multiplyScalar(isPi ? 0.8 : 1.2));
           orbital.lookAt(new THREE.Vector3(0, 0, 0));
           
           return orbital;
@@ -893,14 +904,29 @@
           return bond;
         }
         
-        function createAngleArc(pos1, pos2, angle) {
-          const curve = new THREE.EllipseCurve(0, 0, 0.8, 0.8, 0, angle * Math.PI / 180);
-          const points = curve.getPoints(32);
-          const geometry = new THREE.BufferGeometry().setFromPoints(points);
-          const material = new THREE.LineBasicMaterial({ color: 0xe53e3e });
-          const arc = new THREE.Line(geometry, material);
-          
-          return arc;
+        // A p orbital has two lobes, one on each side of the atom
+        function addPiOrbital(axis) {
+          orbitalsGroup.add(createOrbital(axis, true));
+          orbitalsGroup.add(createOrbital(axis.clone().negate(), true));
+        }
+        
+        // Arc between two bond directions
+        function createAngleArc(dir1, dir2) {
+          const a = dir1.clone().normalize();
+          const total = a.angleTo(dir2);
+          // unit vector perpendicular to a, in the plane of both bonds
+          let perp = dir2.clone().addScaledVector(a, -a.dot(dir2));
+          if (perp.length() < 1e-3) perp = new THREE.Vector3(0, 1, 1);
+          perp.normalize();
+          const points = [];
+          for (let i = 0; i <= 32; i++) {
+            const t = total * i / 32;
+            points.push(a.clone().multiplyScalar(Math.cos(t)).addScaledVector(perp, Math.sin(t)).multiplyScalar(1.6));
+          }
+          return new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(points),
+            new THREE.LineBasicMaterial({ color: 0xe53e3e })
+          );
         }
         
         function updateHybridization(type, animate = false) {
@@ -925,13 +951,15 @@
           // Add pi orbitals
           if (data.piCount > 0) {
             if (type === 'sp2') {
-              orbitalsGroup.add(createOrbital(data.piPosition, true));
+              addPiOrbital(data.piPosition);
             } else if (type === 'sp') {
               data.piPositions.forEach(pos => {
-                orbitalsGroup.add(createOrbital(pos, true));
+                addPiOrbital(pos);
               });
             }
           }
+          
+          anglesGroup.add(createAngleArc(data.positions[0], data.positions[1]));
           
           // Update UI
           document.getElementById('bondAngle').textContent = data.angle + '°';
@@ -961,6 +989,7 @@
             
             orbitalsGroup.clear();
             bondsGroup.clear();
+            anglesGroup.clear();
             
             // Interpolate positions
             const currentPositions = [];
@@ -990,12 +1019,17 @@
         
         // Event listeners
         document.getElementById('hybSelect').addEventListener('change', (e) => {
+          if (isAnimating) { e.target.value = AppState.currentHybridization; return; }
           updateHybridization(e.target.value);
           AppState.currentHybridization = e.target.value;
         });
         
         document.getElementById('hybAnimate').addEventListener('click', () => {
+          // Animate from the current state to the next one in the list
+          if (isAnimating) return;
           const select = document.getElementById('hybSelect');
+          const order = ['sp3', 'sp2', 'sp'];
+          select.value = order[(order.indexOf(AppState.currentHybridization) + 1) % order.length];
           updateHybridization(select.value, true);
         });
         
@@ -1017,8 +1051,9 @@
           requestAnimationFrame(animate);
           controls.update();
           
-          // Gentle rotation of orbitals
+          // Gentle rotation; bonds and angles turn with the orbitals so they stay aligned
           orbitalsGroup.rotation.y += 0.005;
+          bondsGroup.rotation.y = anglesGroup.rotation.y = orbitalsGroup.rotation.y;
           
           renderer.render(scene, camera);
         }
@@ -1053,40 +1088,85 @@
       let renderer, scene, camera, controls;
       let moleculeGroup, electronGroup;
       
+      // orders: bond orders in the averaged structure, same order as `bonds`.
+      // forms: individual resonance structures (o = bond orders, q = formal charges by atom index).
+      const ring = [
+        { element: 'C', pos: [1.4, 0, 0] },
+        { element: 'C', pos: [0.7, 1.212, 0] },
+        { element: 'C', pos: [-0.7, 1.212, 0] },
+        { element: 'C', pos: [-1.4, 0, 0] },
+        { element: 'C', pos: [-0.7, -1.212, 0] },
+        { element: 'C', pos: [0.7, -1.212, 0] }
+      ];
+      const ringBonds = [[0,1], [1,2], [2,3], [3,4], [4,5], [5,0]];
       const moleculeData = {
         benzene: {
-          atoms: [
-            { element: 'C', pos: [1, 0, 0] },
-            { element: 'C', pos: [0.5, 0.866, 0] },
-            { element: 'C', pos: [-0.5, 0.866, 0] },
-            { element: 'C', pos: [-1, 0, 0] },
-            { element: 'C', pos: [-0.5, -0.866, 0] },
-            { element: 'C', pos: [0.5, -0.866, 0] }
-          ],
-          bonds: [[0,1], [1,2], [2,3], [3,4], [4,5], [5,0]],
-          resonanceEnergy: 36,
-          description: 'Perfect aromatic system with equal bond lengths'
+          atoms: ring,
+          bonds: ringBonds,
+          orders: [1.5, 1.5, 1.5, 1.5, 1.5, 1.5],
+          pi: [0, 1, 2, 3, 4, 5], closed: true,
+          resonanceEnergy: '36',
+          major: 'Equal (aromatic)',
+          description: 'All six C–C bonds are identical (bond order 1.5).',
+          forms: [
+            { o: [2,1,2,1,2,1], q: {}, text: 'Kekulé structure 1.' },
+            { o: [1,2,1,2,1,2], q: {}, text: 'Kekulé structure 2: every π bond has shifted by one position.' }
+          ]
         },
         acetate: {
           atoms: [
-            { element: 'C', pos: [0, 0, 0] },
-            { element: 'C', pos: [1.4, 0, 0] },
-            { element: 'O', pos: [2.1, 1.2, 0] },
-            { element: 'O', pos: [2.1, -1.2, 0] }
+            { element: 'C', pos: [-1.1, 0, 0] },
+            { element: 'C', pos: [0.4, 0, 0] },
+            { element: 'O', pos: [1.05, 1.1, 0] },
+            { element: 'O', pos: [1.05, -1.1, 0] }
           ],
           bonds: [[0,1], [1,2], [1,3]],
-          resonanceEnergy: 12,
-          description: 'Carboxylate with equivalent C-O bonds'
+          orders: [1, 1.5, 1.5],
+          pi: [2, 1, 3], closed: false,
+          resonanceEnergy: '12',
+          major: 'Equal',
+          description: 'Both C–O bonds are identical and each oxygen carries half of the negative charge.',
+          forms: [
+            { o: [1,2,1], q: { 3: '−' }, text: 'Negative charge on the lower oxygen.' },
+            { o: [1,1,2], q: { 2: '−' }, text: 'Negative charge on the upper oxygen.' }
+          ]
         },
         allyl: {
           atoms: [
-            { element: 'C', pos: [0, 0, 0] },
-            { element: 'C', pos: [1.4, 0, 0] },
-            { element: 'C', pos: [2.8, 0, 0] }
+            { element: 'C', pos: [-1.2, -0.35, 0] },
+            { element: 'C', pos: [0, 0.35, 0] },
+            { element: 'C', pos: [1.2, -0.35, 0] }
           ],
           bonds: [[0,1], [1,2]],
-          resonanceEnergy: 8,
-          description: 'Allyl cation with delocalized positive charge'
+          orders: [1.5, 1.5],
+          pi: [0, 1, 2], closed: false,
+          resonanceEnergy: '8',
+          major: 'Equal',
+          description: 'The positive charge is shared by the two end carbons, never the middle one.',
+          forms: [
+            { o: [2,1], q: { 2: '+' }, text: 'Positive charge on the right-hand carbon.' },
+            { o: [1,2], q: { 0: '+' }, text: 'Positive charge on the left-hand carbon.' }
+          ]
+        },
+        nitrobenzene: {
+          atoms: ring.concat([
+            { element: 'N', pos: [2.9, 0, 0] },
+            { element: 'O', pos: [3.5, 1.05, 0] },
+            { element: 'O', pos: [3.5, -1.05, 0] }
+          ]),
+          bonds: ringBonds.concat([[0,6], [6,7], [6,8]]),
+          orders: [1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1, 1.5, 1.5],
+          pi: [0, 1, 2, 3, 4, 5, 6, 7, 8], closed: false, path: [3, 2, 1, 0, 6, 7],
+          resonanceEnergy: '≈36 (ring)',
+          major: 'Neutral-ring forms',
+          description: 'NO₂ pulls π density out of the ring, mostly from the ortho and para carbons, which is why it is meta-directing.',
+          forms: [
+            { o: [2,1,2,1,2,1,1,2,1], q: { 6: '+', 8: '−' }, text: 'Major form: neutral ring, charge separation only within NO₂.' },
+            { o: [2,1,2,1,2,1,1,1,2], q: { 6: '+', 7: '−' }, text: 'Major form: the other N–O bond is now the double bond.' },
+            { o: [1,2,1,2,1,1,2,1,1], q: { 5: '+', 6: '+', 7: '−', 8: '−' }, text: 'Minor form: positive charge on an ortho carbon.' },
+            { o: [1,2,1,1,2,1,2,1,1], q: { 3: '+', 6: '+', 7: '−', 8: '−' }, text: 'Minor form: positive charge on the para carbon.' },
+            { o: [1,1,2,1,2,1,2,1,1], q: { 1: '+', 6: '+', 7: '−', 8: '−' }, text: 'Minor form: positive charge on the other ortho carbon.' }
+          ]
         }
       };
       
@@ -1118,95 +1198,140 @@
           H: new THREE.MeshStandardMaterial({ color: 0xf7fafc })
         };
         
+        let currentKey = 'benzene';
+        let formIndex = -1;       // -1 = averaged (hybrid) structure
+        let electrons = [];       // moving markers for "Animate π Electrons"
+        let electronsOn = false;
+        
+        function makeLabel(text, color = '#1f2937', size = 0.7) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 64;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = color;
+          ctx.font = 'bold 40px Arial';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, 64, 32);
+          const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: new THREE.CanvasTexture(canvas), transparent: true, depthTest: false
+          }));
+          sprite.scale.set(size * 2, size, 1);
+          return sprite;
+        }
+        
+        function addCylinder(pos1, pos2, offset, color, opacity = 1) {
+          const direction = pos2.clone().sub(pos1);
+          const bond = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.05, 0.05, direction.length(), 8),
+            new THREE.MeshStandardMaterial({ color, transparent: opacity < 1, opacity })
+          );
+          bond.position.copy(pos1).addScaledVector(direction, 0.5).add(offset);
+          bond.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+          moleculeGroup.add(bond);
+        }
+        
         function buildMolecule(molKey) {
           const mol = moleculeData[molKey];
+          const form = formIndex >= 0 ? mol.forms[formIndex] : null;
+          const orders = form ? form.o : mol.orders;
+          const showOrders = document.getElementById('showBondOrders').checked;
+          const vec = i => new THREE.Vector3(...mol.atoms[i].pos);
+          const center = mol.atoms.reduce((c, a) => c.add(new THREE.Vector3(...a.pos)), new THREE.Vector3())
+            .divideScalar(mol.atoms.length);
+          
+          currentKey = molKey;
           moleculeGroup.clear();
           electronGroup.clear();
+          electrons = [];
+          moleculeGroup.position.copy(center).negate();
+          electronGroup.position.copy(moleculeGroup.position);
           
-          // Add atoms
+          // Atoms, with element labels and formal charges
           mol.atoms.forEach((atom, i) => {
-            const radius = atom.element === 'H' ? 0.25 : 0.35;
-            const sphere = new THREE.Mesh(
-              new THREE.SphereGeometry(radius, 24, 24),
-              materials[atom.element]
-            );
-            sphere.position.set(...atom.pos);
+            const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 24), materials[atom.element]);
+            sphere.position.copy(vec(i));
             moleculeGroup.add(sphere);
-            
-            // Add labels
-            if (atom.element !== 'H') {
-              const labelGeometry = new THREE.PlaneGeometry(0.6, 0.3);
-              const canvas = document.createElement('canvas');
-              canvas.width = 128;
-              canvas.height = 64;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = 'rgba(255,255,255,0.9)';
-              ctx.fillRect(0, 0, 128, 64);
-              ctx.fillStyle = '#1f2937';
-              ctx.font = '32px Arial';
-              ctx.textAlign = 'center';
-              ctx.fillText(atom.element, 64, 40);
-              
-              const texture = new THREE.CanvasTexture(canvas);
-              const labelMaterial = new THREE.MeshBasicMaterial({ 
-                map: texture, 
-                transparent: true 
-              });
-              const label = new THREE.Mesh(labelGeometry, labelMaterial);
-              label.position.set(atom.pos[0], atom.pos[1] + 0.8, atom.pos[2]);
+            const label = makeLabel(atom.element, '#ffffff', 0.45);
+            label.position.copy(vec(i));
+            moleculeGroup.add(label);
+            if (form && form.q[i]) {
+              const charge = makeLabel(form.q[i], '#e53e3e', 0.7);
+              charge.position.copy(vec(i)).add(new THREE.Vector3(0, 0.5, 0));
+              moleculeGroup.add(charge);
+            }
+          });
+          
+          // Bonds: order 2 = two lines, order 1.5 = one solid + one faint line
+          mol.bonds.forEach(([i, j], b) => {
+            const p1 = vec(i), p2 = vec(j);
+            const d = p2.clone().sub(p1).normalize();
+            const side = new THREE.Vector3(-d.y, d.x, 0).multiplyScalar(0.09);
+            const color = showOrders && orders[b] > 1 ? 0x4299e1 : 0x718096;
+            if (orders[b] === 1) {
+              addCylinder(p1, p2, new THREE.Vector3(), color);
+            } else {
+              addCylinder(p1, p2, side, color);
+              addCylinder(p1, p2, side.clone().negate(), color, orders[b] === 2 ? 1 : 0.35);
+            }
+            if (showOrders) {
+              const label = makeLabel(String(orders[b]), '#1d4ed8', 0.4);
+              label.position.copy(p1).add(p2).multiplyScalar(0.5).addScaledVector(side, 3.5);
               moleculeGroup.add(label);
             }
           });
           
-          // Add bonds
-          mol.bonds.forEach(([i, j]) => {
-            const pos1 = new THREE.Vector3(...mol.atoms[i].pos);
-            const pos2 = new THREE.Vector3(...mol.atoms[j].pos);
-            const direction = pos2.clone().sub(pos1);
-            const length = direction.length();
-            
-            const bondGeometry = new THREE.CylinderGeometry(0.05, 0.05, length, 8);
-            const bondMaterial = new THREE.MeshStandardMaterial({ color: 0x718096 });
-            const bond = new THREE.Mesh(bondGeometry, bondMaterial);
-            
-            bond.position.copy(pos1.clone().add(direction.clone().multiplyScalar(0.5)));
-            bond.quaternion.setFromUnitVectors(
-              new THREE.Vector3(0, 1, 0),
-              direction.normalize()
-            );
-            
-            moleculeGroup.add(bond);
-          });
-          
-          // Add electron density visualization
-          if (molKey === 'benzene') {
-            addElectronDensity();
-          }
+          addElectronDensity(mol);
+          if (electronsOn) addMovingElectrons(mol);
           
           // Update info
           document.getElementById('resonanceEnergy').textContent = mol.resonanceEnergy;
-          document.getElementById('majorContributor').textContent = 'Equal' + (molKey === 'benzene' ? ' (aromatic)' : '');
+          document.getElementById('majorContributor').textContent = mol.major;
+          document.getElementById('resonanceStepNumber').textContent = form ? formIndex + 1 : '★';
+          document.getElementById('resonanceStepTitle').textContent = form
+            ? `Resonance form ${formIndex + 1} of ${mol.forms.length}` : 'Resonance hybrid (the real structure)';
+          document.getElementById('resonanceStepText').textContent = form ? form.text : mol.description;
+          const next = formIndex + 1 < mol.forms.length ? formIndex + 1 : -1;
+          document.getElementById('showResonance').textContent =
+            formIndex < 0 ? 'Show Resonance Forms' : next < 0 ? 'Back to Hybrid' : 'Next Form';
         }
         
-        function addElectronDensity() {
-          const torusGeometry = new THREE.TorusGeometry(1.2, 0.15, 8, 24);
-          const torusMaterial = new THREE.MeshStandardMaterial({
-            color: 0x9f7aea,
-            transparent: true,
-            opacity: 0.3
+        // π density sits above and below the molecular plane
+        function addElectronDensity(mol) {
+          const material = new THREE.MeshStandardMaterial({
+            color: 0x9f7aea, transparent: true, opacity: 0.22, depthWrite: false
           });
-          const torus = new THREE.Mesh(torusGeometry, torusMaterial);
-          torus.rotation.x = Math.PI / 2;
-          electronGroup.add(torus);
-          
-          // Animate electron flow
-          let angle = 0;
-          function animateElectrons() {
-            angle += 0.02;
-            torus.rotation.z = angle;
-            requestAnimationFrame(animateElectrons);
+          [0.5, -0.5].forEach(z => mol.pi.forEach(i => {
+            const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 20), material);
+            lobe.scale.z = 0.35;
+            lobe.position.set(mol.atoms[i].pos[0], mol.atoms[i].pos[1], z);
+            electronGroup.add(lobe);
+          }));
+        }
+        
+        function addMovingElectrons(mol) {
+          const path = (mol.path || mol.pi).map(i => new THREE.Vector3(...mol.atoms[i].pos));
+          if (mol.closed) path.push(path[0]);
+          const count = mol.closed ? 6 : 2;
+          for (let n = 0; n < count; n++) {
+            const mesh = new THREE.Mesh(
+              new THREE.SphereGeometry(0.1, 12, 12),
+              new THREE.MeshBasicMaterial({ color: 0x6b21a8 })
+            );
+            moleculeGroup.add(mesh);
+            electrons.push({ mesh, path, closed: mol.closed, offset: n / count, z: n % 2 ? -0.5 : 0.5 });
           }
-          animateElectrons();
+        }
+        
+        function moveElectrons(time) {
+          electrons.forEach(({ mesh, path, closed, offset, z }) => {
+            let t = (time / 4000 + offset) % 1;
+            if (!closed) t = t < 0.5 ? t * 2 : 2 - t * 2; // back and forth on open chains
+            const x = t * (path.length - 1);
+            const i = Math.min(Math.floor(x), path.length - 2);
+            mesh.position.copy(path[i]).lerp(path[i + 1], x - i);
+            mesh.position.z = z;
+          });
         }
         
         // Controls
@@ -1216,6 +1341,7 @@
         
         // Event listeners
         document.getElementById('molSelect').addEventListener('change', (e) => {
+          formIndex = -1;
           buildMolecule(e.target.value);
           AppState.currentMolecule = e.target.value;
         });
@@ -1224,22 +1350,23 @@
           electronGroup.visible = e.target.checked;
         });
         
-        document.getElementById('showBondOrders').addEventListener('change', (e) => {
-          // Toggle bond order visualization
-          moleculeGroup.children.forEach(child => {
-            if (child.geometry && child.geometry.type === 'CylinderGeometry') {
-              child.material.color.setHex(e.target.checked ? 0x4299e1 : 0x718096);
-            }
-          });
+        document.getElementById('showBondOrders').addEventListener('change', () => buildMolecule(currentKey));
+        
+        document.getElementById('showResonance').addEventListener('click', () => {
+          formIndex = formIndex + 1 < moleculeData[currentKey].forms.length ? formIndex + 1 : -1;
+          buildMolecule(currentKey);
         });
         
-        document.getElementById('animateElectrons').addEventListener('click', () => {
-          addElectronDensity();
+        document.getElementById('animateElectrons').addEventListener('click', (e) => {
+          electronsOn = !electronsOn;
+          e.target.textContent = electronsOn ? 'Stop Animation' : 'Animate π Electrons';
+          buildMolecule(currentKey);
         });
         
         // Animation loop
         function animate() {
           requestAnimationFrame(animate);
+          moveElectrons(performance.now());
           controls.update();
           renderer.render(scene, camera);
         }
@@ -1265,57 +1392,59 @@
 
     // Enhanced Acidity Calculator with Hammett Equations
     function initAcidity() {
-      // Comprehensive database of pKa values and substituent effects
+      // Approximate measured pKa (water, 25 °C) of the parent acid for each R group.
+      // null = no reliable measured value (the compound is unstable).
+      // rho applies only when the acidic group sits on an aromatic ring.
       const pKaDatabase = {
-        carboxylic: { base: 4.76, rho: 1.0 },
-        phenol: { base: 9.95, rho: 2.23 },
-        alcohol: { base: 15.5, rho: 0.2 },
-        amine: { base: 10.6, rho: -2.77 },
-        thiol: { base: 10.3, rho: 1.2 }
+        carboxylic: { methyl: 4.76, ethyl: 4.87, phenyl: 4.20, cf3: 0.23, rho: 1.0, sigma: 'para' },
+        phenol:     { ring: 9.95, rho: 2.23, sigma: 'minus' },
+        alcohol:    { methyl: 15.5, ethyl: 15.9, phenyl: 9.95, cf3: null, rho: 2.23, sigma: 'minus' },
+        amine:      { methyl: 10.64, ethyl: 10.7, phenyl: 4.6, cf3: null, rho: 2.89, sigma: 'minus' },
+        thiol:      { methyl: 10.3, ethyl: 10.6, phenyl: 6.6, cf3: null, rho: 1.6, sigma: 'minus' }
       };
       
+      // sigma-para, and sigma-para-minus for acids whose conjugate base (or free amine)
+      // donates its lone pair directly into the ring
       const hammettSigma = {
-        H: 0,
-        NO2: 0.78,
-        CN: 0.66,
-        COOEt: 0.45,
-        Cl: 0.23,
-        Br: 0.23,
-        OH: -0.37,
-        OMe: -0.27,
-        Me: -0.17
-      };
-      
-      const inductiveEffects = {
-        methyl: 0,
-        ethyl: -0.1,
-        phenyl: 0.2,
-        cf3: 1.4
+        para:  { H: 0, NO2: 0.78, CN: 0.66, Cl: 0.23, OH: -0.37, OMe: -0.27 },
+        minus: { H: 0, NO2: 1.27, CN: 1.00, Cl: 0.19, OH: -0.37, OMe: -0.26 }
       };
       
       function calculateProperties() {
         const baseType = document.getElementById('acidBase').value;
-        const rGroup = document.getElementById('rGroup').value;
-        const substituents = Array.from(document.getElementById('substituent').selectedOptions)
-          .map(opt => opt.value);
+        const rSelect = document.getElementById('rGroup');
+        const substituent = document.getElementById('substituent').value;
+        const data = pKaDatabase[baseType];
+        const note = document.getElementById('pkaNote');
         
-        const baseData = pKaDatabase[baseType];
-        const sigmaSum = substituents.reduce((sum, sub) => sum + (hammettSigma[sub] || 0), 0);
-        const inductiveEffect = inductiveEffects[rGroup] || 0;
+        rSelect.disabled = baseType === 'phenol'; // a phenol's R group is the ring itself
+        const onRing = baseType === 'phenol' || rSelect.value === 'phenyl';
+        const parentPka = baseType === 'phenol' ? data.ring : data[rSelect.value];
         
-        const predictedPka = baseData.base + baseData.rho * sigmaSum + inductiveEffect;
+        if (parentPka === null) {
+          ['pkaValue', 'deltaG', 'hammett'].forEach(id => document.getElementById(id).textContent = '—');
+          note.textContent = 'This CF₃ compound is unstable, so there is no reliable measured pKₐ to start from.';
+          const canvas = document.getElementById('acidityChart');
+          canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        
+        const sigma = onRing ? hammettSigma[data.sigma][substituent] : 0;
+        const predictedPka = parentPka - data.rho * sigma;
         const deltaG = 1.364 * predictedPka; // RT ln(10) at 298K in kcal/mol
+        
+        note.textContent = !onRing && substituent !== 'H'
+          ? 'The ring substituent is ignored: this R group has no aromatic ring. Choose Phenyl to use it.' : '';
         
         // Update display
         document.getElementById('pkaValue').textContent = predictedPka.toFixed(2);
         document.getElementById('deltaG').textContent = deltaG.toFixed(1);
-        document.getElementById('hammett').textContent = sigmaSum.toFixed(2);
+        document.getElementById('hammett').textContent = sigma.toFixed(2);
         
-        // Create acidity chart
-        createAcidityChart(baseType, predictedPka, substituents);
+        createAcidityChart(predictedPka);
       }
       
-      function createAcidityChart(baseType, pka, substituents) {
+      function createAcidityChart(pka) {
         const canvas = document.getElementById('acidityChart');
         const ctx = canvas.getContext('2d');
         
@@ -1355,8 +1484,8 @@
         ctx.restore();
         
         // Energy levels
-        const acidLevel = height - margin - 100;
-        const baseLevel = height - margin - 50 - (15 - pka) * 8;
+        const acidLevel = height - margin - 40;
+        const baseLevel = acidLevel - pka * 8; // higher pKa = further uphill to ionize
         
         // Draw energy levels
         ctx.fillStyle = '#3182ce';
@@ -1376,48 +1505,21 @@
         ctx.lineWidth = 3;
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
-        ctx.moveTo(margin + 200, acidLevel);
-        ctx.lineTo(width - margin - 200, baseLevel);
+        ctx.moveTo(margin + 150, acidLevel);
+        ctx.lineTo(width - margin - 150, baseLevel);
         ctx.stroke();
         ctx.setLineDash([]);
         
         ctx.fillStyle = '#9f7aea';
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`pKₐ = ${pka.toFixed(1)}`, width / 2, (acidLevel + baseLevel) / 2);
+        ctx.fillText(`pKₐ = ${pka.toFixed(1)}`, width / 2, 35);
       }
       
       // Initialize
       document.getElementById('calculatePka').addEventListener('click', calculateProperties);
+      ['acidBase', 'rGroup', 'substituent'].forEach(id =>
+        document.getElementById(id).addEventListener('change', calculateProperties));
       calculateProperties();
-      
-      try {
-        const { renderer: r, width, height } = createRenderer(container);
-        renderer = r;
-        
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xf8fafc);
-        
-        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-        camera.position.set(0, 0, 6);
-        
-        moleculeGroup = new THREE.Group();
-        scene.add(moleculeGroup);
-        
-        controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        
-        function animate() {
-          requestAnimationFrame(animate);
-          controls.update();
-          renderer.render(scene, camera);
-        }
-        
-        animate();
-        
-      } catch (error) {
-        console.error('Acidity demo error:', error);
-        container.textContent = 'Failed to initialize: ' + error.message;
-      }
     }
 
     // Reaction Mechanisms Engine
@@ -1438,7 +1540,8 @@
               description: 'Pentacoordinate transition state with partial bonds',
               reactants: '[Nu---R---X]‡',
               energy: 25,
-              intermediate: false
+              intermediate: false,
+              ts: true
             },
             {
               title: 'Product Formation',
@@ -1453,35 +1556,40 @@
         sn1: {
           name: 'SN1 Substitution',
           steps: [
-            {
-              title: 'Ionization',
-              description: 'Leaving group departs forming carbocation',
-              reactants: 'R-X → R⁺ + X⁻',
-              energy: 30,
-              intermediate: true
-            },
-            {
-              title: 'Nucleophile Attack',
-              description: 'Nucleophile attacks planar carbocation',
-              reactants: 'R⁺ + Nu⁻ → R-Nu',
-              energy: -20,
-              intermediate: false
-            }
+            { title: 'Starting Material', description: 'Substrate with a good leaving group in a polar protic solvent', reactants: 'R-X', energy: 0, intermediate: false },
+            { title: 'Ionization (slow)', description: 'Leaving group departs, forming a planar carbocation. This is the rate-determining step', reactants: 'R-X → R⁺ + X⁻', energy: 20, intermediate: true },
+            { title: 'Nucleophile Attack (fast)', description: 'Nucleophile attacks either face of the planar carbocation', reactants: 'R⁺ + Nu⁻ → R-Nu', energy: -10, intermediate: false }
           ],
           characteristics: ['Two-step mechanism', 'First-order kinetics', 'Racemization possible']
         },
         e2: {
           name: 'E2 Elimination',
           steps: [
-            {
-              title: 'Concerted Elimination',
-              description: 'Base removes β-hydrogen while C-X bond breaks',
-              reactants: 'B⁻ + H-C-C-X → BH + C=C + X⁻',
-              energy: 22,
-              intermediate: false
-            }
+            { title: 'Base Approach', description: 'Strong base approaches a β-hydrogen that is anti-periplanar to the leaving group', reactants: 'B⁻ + H-C-C-X', energy: 0, intermediate: false },
+            { title: 'Transition State', description: 'C-H breaks, C=C forms and C-X breaks, all at the same time', reactants: '[B---H---C=C---X]‡', energy: 22, intermediate: false, ts: true },
+            { title: 'Alkene Formation', description: 'Elimination complete; the more substituted alkene usually dominates', reactants: 'BH + C=C + X⁻', energy: -12, intermediate: false }
           ],
-          characteristics: ['Concerted mechanism', 'Anti-periplanar required', 'Regioselectivity (Zaitsev)']
+          characteristics: ['Concerted mechanism', 'Second-order kinetics', 'Anti-periplanar geometry required', 'Regioselectivity (Zaitsev)']
+        },
+        addition: {
+          name: 'Alkene Addition (HBr)',
+          steps: [
+            { title: 'Starting Materials', description: 'The electron-rich π bond of propene acts as the nucleophile toward H-Br', reactants: 'CH₃-CH=CH₂ + H-Br', energy: 0, intermediate: false },
+            { title: 'Protonation (slow)', description: 'H⁺ adds to the less substituted carbon, giving the more stable secondary carbocation', reactants: 'CH₃-CH⁺-CH₃ + Br⁻', energy: 18, intermediate: true },
+            { title: 'Bromide Attack (fast)', description: 'Br⁻ attacks the carbocation to give the Markovnikov product, 2-bromopropane', reactants: 'CH₃-CHBr-CH₃', energy: -17, intermediate: false }
+          ],
+          characteristics: ['Electrophilic addition', 'Markovnikov regiochemistry', 'Carbocation rearrangements possible']
+        },
+        aldol: {
+          name: 'Aldol Condensation (acetaldehyde, base)',
+          steps: [
+            { title: 'Starting Materials', description: 'Two molecules of acetaldehyde with catalytic hydroxide', reactants: '2 CH₃CHO + HO⁻', energy: 0, intermediate: false },
+            { title: 'Enolate Formation', description: 'Hydroxide removes an acidic α-hydrogen, giving a resonance-stabilized enolate', reactants: '⁻CH₂-CHO ↔ CH₂=CH-O⁻', energy: 5, intermediate: true },
+            { title: 'C-C Bond Formation', description: 'The enolate carbon attacks the carbonyl of the second aldehyde, giving an alkoxide', reactants: 'CH₃-CH(O⁻)-CH₂-CHO', energy: 2, intermediate: true },
+            { title: 'Protonation', description: 'Water protonates the alkoxide to give the β-hydroxy aldehyde (the aldol)', reactants: 'CH₃-CH(OH)-CH₂-CHO', energy: -4, intermediate: true },
+            { title: 'Dehydration (E1cB)', description: 'With heat, an enolate forms and expels hydroxide, giving the conjugated enal', reactants: 'CH₃-CH=CH-CHO + H₂O', energy: -8, intermediate: false }
+          ],
+          characteristics: ['Forms a new C-C bond', 'Needs an α-hydrogen', 'Dehydration is driven by conjugation']
         }
       };
       
@@ -1520,8 +1628,8 @@
         // Update analysis
         document.getElementById('stepAnalysis').innerHTML = `
           <p><strong>Step ${currentStep + 1}:</strong> ${step.description}</p>
-          <p><strong>Energy:</strong> ${step.energy > 0 ? '+' : ''}${step.energy} kcal/mol relative to reactants</p>
-          <p><strong>Type:</strong> ${step.intermediate ? 'Intermediate formation' : 'Transition state'}</p>
+          <p><strong>Energy:</strong> ${step.energy > 0 ? '+' : ''}${step.energy} kcal/mol relative to reactants (illustrative)</p>
+          <p><strong>Type:</strong> ${step.ts ? 'Transition state' : step.intermediate ? 'Intermediate' : currentStep === 0 ? 'Reactants' : 'Products'}</p>
           <div style="margin-top: 1rem;">
             <strong>Mechanism Characteristics:</strong>
             <ul>${currentMechanism.characteristics.map(char => `<li>${char}</li>`).join('')}</ul>
@@ -1569,6 +1677,7 @@
         ctx.lineWidth = 3;
         ctx.beginPath();
         
+        let current = { x: margin, y: height - margin };
         steps.forEach((step, i) => {
           const x = margin + (i / (steps.length - 1)) * plotWidth;
           const y = height - margin - ((step.energy - minEnergy) / energyRange) * plotHeight;
@@ -1576,18 +1685,16 @@
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
           
-          // Highlight current step
-          if (i === currentStep) {
-            ctx.save();
-            ctx.fillStyle = '#e53e3e';
-            ctx.beginPath();
-            ctx.arc(x, y, 6, 0, 2 * Math.PI);
-            ctx.fill();
-            ctx.restore();
-          }
+          if (i === currentStep) current = { x, y };
         });
         
         ctx.stroke();
+        
+        // Highlight current step (after the line, so it doesn't reset the path)
+        ctx.fillStyle = '#e53e3e';
+        ctx.beginPath();
+        ctx.arc(current.x, current.y, 6, 0, 2 * Math.PI);
+        ctx.fill();
         
         // Labels
         ctx.fillStyle = '#1f2937';
@@ -1646,6 +1753,62 @@
       });
     }
 
+    // Newman projection of butane (C2–C3), driven by the "Rotate Bonds" slider
+    function initNewman() {
+      const slider = document.getElementById('conformer');
+      const panel = document.getElementById('newmanPanel');
+      const button = document.getElementById('newmanProjection');
+      const canvas = document.getElementById('newmanCanvas');
+      const ctx = canvas.getContext('2d');
+      
+      function draw() {
+        const angle = Number(slider.value);
+        const phi = angle * Math.PI / 180;
+        const cx = 150, cy = 120, r = 45;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 3;
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        // Bond at clockwise angle t from vertical
+        function bond(t, from, text, color, reach) {
+          const x = Math.sin(t), y = -Math.cos(t);
+          ctx.strokeStyle = ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(cx + x * from, cy + y * from);
+          ctx.lineTo(cx + x * reach, cy + y * reach);
+          ctx.stroke();
+          ctx.fillText(text, cx + x * (reach + 16), cy + y * (reach + 14));
+        }
+        
+        const third = 2 * Math.PI / 3;
+        [0, 1, 2].forEach(i => bond(phi + i * third, r, i ? 'H' : 'CH₃', '#e53e3e', 88)); // back carbon
+        ctx.strokeStyle = '#374151';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.stroke();
+        [0, 1, 2].forEach(i => bond(i * third, 0, i ? 'H' : 'CH₃', '#1d4ed8', 66)); // front carbon
+        
+        // Torsional energy fitted to anti 0, gauche 0.9, eclipsed 3.6, syn 5.0 kcal/mol
+        const energy = 0.767 * (1 + Math.cos(phi)) - 0.167 * (1 - Math.cos(2 * phi)) + 1.733 * (1 + Math.cos(3 * phi));
+        const d = Math.min(angle, 360 - angle);
+        const name = d < 15 ? 'syn, fully eclipsed' : d < 45 ? 'between syn and gauche' : d <= 75 ? 'gauche'
+          : d < 105 ? 'between gauche and eclipsed' : d <= 135 ? 'eclipsed' : d < 165 ? 'between eclipsed and anti' : 'anti, most stable';
+        document.getElementById('newmanText').textContent =
+          `Butane, C2–C3 bond: ${angle}° (${name}), about ${Math.abs(energy).toFixed(1)} kcal/mol above anti. Blue = front, red = back.`;
+      }
+      
+      function show(visible) {
+        panel.style.display = visible ? 'block' : 'none';
+        button.textContent = visible ? 'Hide Newman Projection' : 'Newman Projection';
+        if (visible) draw();
+      }
+      
+      button.addEventListener('click', () => show(panel.style.display === 'none'));
+      slider.addEventListener('input', () => show(true));
+    }
+
     // Enhanced Stereochemistry with R/S Calculator
     function initStereochemistry() {
       const container = document.getElementById('stereo3d');
@@ -1657,30 +1820,61 @@
       let renderer, scene, camera, controls;
       let moleculeGroup, labelsGroup;
       
+      // Substituents are listed in CIP priority order (1 = highest, 4 = lowest).
+      // config is the configuration of the molecule as first shown.
       const moleculeTemplates = {
         simple: {
-          name: 'CHClBrF',
-          atoms: [
-            { element: 'C', pos: [0, 0, 0], priority: 0 },
-            { element: 'H', pos: [1.1, 0, 0], priority: 4 },
-            { element: 'Cl', pos: [0, 1.4, 0], priority: 2 },
-            { element: 'Br', pos: [0, 0, 1.6], priority: 1 },
-            { element: 'F', pos: [-1.2, 0, 0], priority: 3 }
-          ],
-          chiralCenter: 0
+          name: 'CHBrClF', config: 'S', centers: 1, rotation: 1.8,
+          subs: [
+            { element: 'Br', name: 'Br', why: 'atomic number 35' },
+            { element: 'Cl', name: 'Cl', why: 'atomic number 17' },
+            { element: 'F', name: 'F', why: 'atomic number 9' },
+            { element: 'H', name: 'H', why: 'atomic number 1' }
+          ]
         },
         amino_acid: {
-          name: 'Alanine',
-          atoms: [
-            { element: 'C', pos: [0, 0, 0], priority: 0 },
-            { element: 'N', pos: [1.4, 0, 0], priority: 2 },
-            { element: 'C', pos: [0, 1.5, 0], priority: 1 },
-            { element: 'C', pos: [-1.2, -0.8, 0], priority: 4 },
-            { element: 'H', pos: [0, 0, 1.1], priority: 3 }
-          ],
-          chiralCenter: 0
+          name: 'Alanine', config: 'S', centers: 1, rotation: 14.5, // L-alanine, in aqueous acid
+          subs: [
+            { element: 'N', name: 'NH₂', why: 'N outranks C' },
+            { element: 'C', name: 'COOH', why: 'C bonded to (O,O,O)' },
+            { element: 'C', name: 'CH₃', why: 'C bonded to (H,H,H)' },
+            { element: 'H', name: 'H', why: 'lowest atomic number' }
+          ]
+        },
+        sugar: {
+          name: 'D-Glucose, open chain, at C2', mirrorName: 'L-Glucose, open chain, at C2',
+          config: 'R', centers: 4, rotation: 52.7,
+          subs: [
+            { element: 'O', name: 'OH', why: 'O outranks C' },
+            { element: 'C', name: 'CHO', why: 'C bonded to (O,O,H)' },
+            { element: 'C', name: 'C3', why: 'C bonded to (O,C,H)' },
+            { element: 'H', name: 'H', why: 'lowest atomic number' }
+          ]
+        },
+        drug: {
+          name: 'Ibuprofen', config: 'S', centers: 1, rotation: 54,
+          subs: [
+            { element: 'C', name: 'COOH', why: 'C bonded to (O,O,O)' },
+            { element: 'C', name: 'aryl ring', why: 'C bonded to (C,C,C)' },
+            { element: 'C', name: 'CH₃', why: 'C bonded to (H,H,H)' },
+            { element: 'H', name: 'H', why: 'lowest atomic number' }
+          ]
         }
       };
+      
+      // Tetrahedral directions; priorities 1-4 in this order give S
+      const tetrahedral = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+      
+      function getAtoms(template, mirror) {
+        const isR = (template.config === 'R') !== mirror;
+        const atoms = [{ element: 'C', pos: [0, 0, 0], priority: 0 }];
+        template.subs.forEach((sub, i) => {
+          const length = (sub.element === 'H' ? 1.1 : 1.5) / Math.sqrt(3);
+          const [x, y, z] = tetrahedral[i];
+          atoms.push({ ...sub, priority: i + 1, pos: [(isR ? -x : x) * length, y * length, z * length] });
+        });
+        return atoms;
+      }
       
       try {
         const { renderer: r, width, height } = createRenderer(container);
@@ -1722,11 +1916,9 @@
           moleculeGroup.clear();
           labelsGroup.clear();
           
-          template.atoms.forEach((atom, i) => {
-            let pos = new THREE.Vector3(...atom.pos);
-            if (mirror && i !== template.chiralCenter) {
-              pos.x *= -1; // Mirror reflection
-            }
+          const atoms = getAtoms(template, mirror);
+          atoms.forEach((atom, i) => {
+            const pos = new THREE.Vector3(...atom.pos);
             
             // Create atom
             const radius = atomRadii[atom.element];
@@ -1739,7 +1931,7 @@
             moleculeGroup.add(sphere);
             
             // Create bonds to center
-            if (i !== template.chiralCenter) {
+            if (i > 0) {
               const bondGeometry = new THREE.CylinderGeometry(0.06, 0.06, pos.length(), 8);
               const bondMaterial = new THREE.MeshStandardMaterial({ color: 0x718096 });
               const bond = new THREE.Mesh(bondGeometry, bondMaterial);
@@ -1774,60 +1966,36 @@
               const texture = new THREE.CanvasTexture(canvas);
               const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
               const sprite = new THREE.Sprite(spriteMaterial);
-              sprite.position.copy(pos.clone().multiplyScalar(1.3));
-              sprite.scale.set(0.8, 0.8, 1);
+              sprite.position.copy(pos.clone().multiplyScalar(1.45));
+              sprite.scale.set(0.5, 0.5, 1);
               labelsGroup.add(sprite);
             }
           });
           
           // Calculate R/S configuration
-          const config = calculateRSConfiguration(template, mirror);
+          const config = calculateRSConfiguration(atoms);
           updateStereochemistryInfo(template, config, mirror);
         }
         
-        function calculateRSConfiguration(template, mirror) {
-          // Simplified R/S calculation
-          const centerAtom = template.atoms[template.chiralCenter];
-          const substituents = template.atoms.filter((_, i) => i !== template.chiralCenter);
-          
-          // Sort by priority (1 = highest, 4 = lowest)
-          substituents.sort((a, b) => a.priority - b.priority);
-          
-          // Vector from center to each substituent
-          const vectors = substituents.map(atom => 
-            new THREE.Vector3(...atom.pos).sub(new THREE.Vector3(...centerAtom.pos))
-          );
-          
-          // Calculate cross product to determine handedness
-          const v1 = vectors[0].clone().normalize();
-          const v2 = vectors[1].clone().normalize();
-          const v3 = vectors[2].clone().normalize();
-          
-          const cross = v1.clone().cross(v2);
-          const dot = cross.dot(v3);
-          
-          // Determine configuration
-          let config = dot > 0 ? 'R' : 'S';
-          if (mirror) config = config === 'R' ? 'S' : 'R';
-          
-          return config;
+        // R/S from the 3D coordinates: with priority 4 pointing away from the viewer,
+        // v1 · (v2 × v3) > 0 means 1→2→3 runs counterclockwise, which is S.
+        function calculateRSConfiguration(atoms) {
+          const [v1, v2, v3] = atoms.slice(1)
+            .sort((a, b) => a.priority - b.priority)
+            .map(atom => new THREE.Vector3(...atom.pos));
+          return v1.dot(v2.clone().cross(v3)) > 0 ? 'S' : 'R';
         }
         
         function updateStereochemistryInfo(template, config, mirror) {
+          const rotation = mirror ? -template.rotation : template.rotation;
+          const name = mirror && template.mirrorName ? template.mirrorName : template.name;
           document.getElementById('rsConfig').textContent = config;
-          document.getElementById('chiralCenters').textContent = '1';
-          document.getElementById('opticalRotation').textContent = config === 'R' ? '+25°' : '-25°';
-          document.getElementById('stereoFormula').textContent = `${template.name} (${config})`;
-          
-          // Update priority list
-          const priorityList = document.getElementById('priorityList');
-          const substituents = template.atoms
-            .filter((_, i) => i !== template.chiralCenter)
-            .sort((a, b) => a.priority - b.priority);
-          
-          priorityList.innerHTML = substituents.map((atom, i) => 
-            `<li>Priority ${atom.priority}: ${atom.element} (${atom.element === 'H' ? 'lowest' : 'higher atomic number'})</li>`
-          ).join('');
+          document.getElementById('chiralCenters').textContent = template.centers;
+          // R/S does not determine the sign of rotation, so this is a literature value, not a calculation
+          document.getElementById('opticalRotation').textContent = `${rotation > 0 ? '+' : '−'}${Math.abs(rotation)}°`;
+          document.getElementById('stereoFormula').textContent = `${name} (${config})`;
+          document.getElementById('priorityList').innerHTML =
+            template.subs.map(sub => `<li>${sub.name} (${sub.why})</li>`).join('');
         }
         
         controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1887,78 +2055,167 @@
     function initProperties() {
       const exampleMolecules = {
         aspirin: 'CC(=O)OC1=CC=CC=C1C(=O)O',
-        caffeine: 'CN1C=NC2=C1C(=O)N(C(=O)N2C)C',
+        caffeine: 'Cn1c(=O)c2c(ncn2C)n(C)c1=O',
         morphine: 'CN1CC[C@]23C4=C5C=CC(O)=C4O[C@H]2[C@@H](O)C=C[C@H]3[C@H]1C5',
         penicillin: 'CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C'
       };
       
+      const atomicWeights = {
+        H: 1.008, B: 10.81, C: 12.011, N: 14.007, O: 15.999, F: 18.998, Na: 22.990, Si: 28.085,
+        P: 30.974, S: 32.06, Cl: 35.45, K: 39.098, Br: 79.904, I: 126.904
+      };
+      const valences = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };
+      
+      // Reads a SMILES string into atoms with neighbors and hydrogen counts
       function parseSMILES(smiles) {
-        // Simplified SMILES parser for demo purposes
-        const atomCounts = {
-          'C': (smiles.match(/C/g) || []).length,
-          'N': (smiles.match(/N/g) || []).length,
-          'O': (smiles.match(/O/g) || []).length,
-          'S': (smiles.match(/S/g) || []).length,
-          'F': (smiles.match(/F/g) || []).length,
-          'Cl': (smiles.match(/Cl/g) || []).length,
-          'Br': (smiles.match(/Br/g) || []).length
-        };
+        const tokens = /\[(\d*)([A-Z][a-z]?|[bcnops])(@{0,2})(?:H(\d*))?([+-]\d+|\++|-+)?(?::\d+)?\]|Br|Cl|[BCNOPSFI]|[bcnops]|[-=#:\/\\]|[().]|%\d\d|\d/y;
+        const bondOrders = { '-': 1, '/': 1, '\\': 1, ':': 1, '=': 2, '#': 3 };
+        const atoms = [], branches = [], rings = {};
+        let previous = null, pending = null, position = 0;
         
-        // Count implicit hydrogens (simplified)
-        const explicitH = (smiles.match(/H/g) || []).length;
-        const estimatedH = atomCounts.C * 2; // Rough estimate
+        function connect(a, b, order) {
+          atoms[a].bonds.push({ to: b, order });
+          atoms[b].bonds.push({ to: a, order });
+        }
         
-        return { atomCounts, totalH: explicitH + estimatedH };
-      }
-      
-      function calculateMolecularWeight(atomCounts) {
-        const atomicWeights = {
-          'C': 12.01, 'H': 1.008, 'N': 14.007, 'O': 15.999,
-          'S': 32.06, 'F': 18.998, 'Cl': 35.45, 'Br': 79.904
-        };
+        while (position < smiles.length) {
+          tokens.lastIndex = position;
+          const match = tokens.exec(smiles);
+          if (!match) throw new Error(`Can't read "${smiles[position]}" at position ${position + 1}.`);
+          const token = match[0];
+          position += token.length;
+          
+          if (token in bondOrders) {
+            pending = bondOrders[token];
+          } else if (token === '(') {
+            if (previous === null) throw new Error('A branch needs an atom before it.');
+            branches.push(previous);
+          } else if (token === ')') {
+            if (!branches.length) throw new Error('Unmatched ")".');
+            previous = branches.pop();
+          } else if (token === '.') {
+            previous = null;
+          } else if (/^[%\d]/.test(token)) {
+            const key = Number(token.replace('%', ''));
+            if (previous === null) throw new Error('A ring number needs an atom before it.');
+            if (key in rings) {
+              connect(rings[key].atom, previous, pending || rings[key].order || 1);
+              delete rings[key];
+            } else {
+              rings[key] = { atom: previous, order: pending };
+            }
+            pending = null;
+          } else {
+            const bracket = token[0] === '[';
+            const symbol = bracket ? match[2] : token;
+            const element = symbol[0].toUpperCase() + symbol.slice(1);
+            if (!atomicWeights[element]) throw new Error(`Element "${element}" isn't supported.`);
+            let charge = 0;
+            if (match[5]) {
+              const sign = match[5][0] === '+' ? 1 : -1;
+              charge = sign * (/\d/.test(match[5]) ? Number(match[5].slice(1)) : match[5].length);
+            }
+            atoms.push({
+              element, charge, bracket, bonds: [],
+              aromatic: symbol[0] !== symbol[0].toUpperCase(),
+              h: bracket && match[0].replace(/^\[\d*[A-Za-z][a-z]?/, '').includes('H') ? Number(match[4] || 1) : 0
+            });
+            const index = atoms.length - 1;
+            if (previous !== null) connect(previous, index, pending || 1);
+            pending = null;
+            previous = index;
+          }
+        }
+        if (branches.length) throw new Error('Unmatched "(".');
+        if (Object.keys(rings).length) throw new Error('A ring is opened but never closed.');
+        if (!atoms.length) throw new Error('No atoms found.');
         
-        let mw = 0;
-        Object.entries(atomCounts).forEach(([element, count]) => {
-          mw += (atomicWeights[element] || 0) * count;
+        // Fill in implicit hydrogens from normal valences
+        atoms.forEach(atom => {
+          if (atom.bracket) return;
+          const used = atom.bonds.reduce((sum, b) => sum + b.order, 0);
+          if (atom.aromatic) {
+            atom.h = atom.element === 'C' ? Math.max(0, 3 - used) : 0;
+          } else {
+            const valence = valences[atom.element].find(v => v >= used);
+            if (valence === undefined) throw new Error(`${atom.element} has too many bonds.`);
+            atom.h = valence - used;
+          }
         });
-        
-        return mw;
+        return atoms;
       }
       
-      function estimateLogP(smiles, atomCounts) {
-        // Simplified LogP estimation using fragment contributions
-        let logP = 0;
-        
-        // Fragment contributions (simplified)
-        logP += atomCounts.C * 0.5;
-        logP += atomCounts.N * -1.0;
-        logP += atomCounts.O * -1.2;
-        logP += atomCounts.F * 0.1;
-        logP += atomCounts.Cl * 0.5;
-        logP += atomCounts.Br * 0.7;
-        
-        // Aromatic rings
-        const aromaticRings = (smiles.match(/c/g) || []).length / 6;
-        logP += aromaticRings * 2.1;
-        
-        return logP;
+      const highestOrder = atom => Math.max(0, ...atom.bonds.map(b => b.order));
+      
+      function calculateMolecularWeight(atoms) {
+        return atoms.reduce((mw, a) => mw + atomicWeights[a.element] + a.h * atomicWeights.H, 0);
       }
       
-      function countHBondDonors(smiles) {
-        // Count OH and NH groups
-        const oh = (smiles.match(/O[H]/g) || []).length;
-        const nh = (smiles.match(/N[H]/g) || []).length;
-        return oh + nh;
+      // Rough LogP from a shortened set of Wildman–Crippen atom contributions
+      function estimateLogP(atoms) {
+        return atoms.reduce((logP, a) => {
+          const order = highestOrder(a);
+          const near = a.bonds.map(b => ({ atom: atoms[b.to], order: b.order }));
+          const hetero = near.filter(n => n.atom.element !== 'C');
+          const nextToCarbonyl = near.some(n => n.atom.element === 'C' &&
+            n.atom.bonds.some(b => b.order === 2 && atoms[b.to].element === 'O' && atoms[b.to] !== a));
+          switch (a.element) {
+            case 'C': {
+              const h = a.h * 0.123;
+              if (hetero.some(n => n.order > 1)) return logP - 0.28 + h;
+              if (a.aromatic || order > 1) return logP + 0.155 + h;
+              if (hetero.length) return logP - 0.20 + h;
+              return logP + (a.h >= 2 ? 0.144 : 0) + h;
+            }
+            case 'O':
+              if (near.some(n => n.atom.element === 'N' && n.atom.charge > 0)) return logP; // nitro group
+              if (a.charge < 0) return logP - 1.2;
+              if (a.h) return logP + (nextToCarbonyl ? 0.01 : -0.56);
+              return logP + (order === 2 ? -0.10 : -0.07);
+            case 'N':
+              if (hetero.some(n => n.atom.element === 'O' && n.atom.charge < 0)) return logP; // nitro group
+              if (a.charge > 0) return logP - 1.0;
+              if (a.aromatic) return logP - 0.32;
+              return logP + (a.h === 2 ? -0.59 : a.h === 1 ? -0.50 : -0.32);
+            case 'S': return logP + (order > 1 ? -0.5 : 0.64);
+            case 'F': return logP + 0.41;
+            case 'Cl': return logP + 0.69;
+            case 'Br': return logP + 0.85;
+            case 'I': return logP + 0.89;
+            default: return logP;
+          }
+        }, 0);
       }
       
-      function countHBondAcceptors(smiles, atomCounts) {
-        // Each O and N can accept (simplified)
-        return atomCounts.N + atomCounts.O;
+      const isNorO = atom => atom.element === 'N' || atom.element === 'O';
+      
+      // Lipinski's definitions: donors = N–H + O–H hydrogens, acceptors = all N and O atoms
+      function countHBondDonors(atoms) {
+        return atoms.filter(isNorO).reduce((sum, a) => sum + a.h, 0);
       }
       
-      function estimatePSA(atomCounts) {
-        // Polar surface area estimation
-        return atomCounts.O * 20 + atomCounts.N * 23;
+      function countHBondAcceptors(atoms) {
+        return atoms.filter(isNorO).length;
+      }
+      
+      // Polar surface area from the main Ertl N and O contributions (Å²)
+      function estimatePSA(atoms) {
+        return atoms.reduce((psa, a) => {
+          const order = highestOrder(a);
+          if (a.element === 'O') {
+            if (a.charge < 0) return psa + 23.06;
+            if (a.aromatic) return psa + 13.14;
+            return psa + (order === 2 ? 17.07 : a.h ? 20.23 : 9.23);
+          }
+          if (a.element === 'N') {
+            if (a.charge > 0) return psa + (order >= 2 ? 3.01 : [0, 4.44, 16.61, 27.64][Math.min(a.h, 3)]);
+            if (a.aromatic) return psa + (a.h ? 15.79 : a.bonds.length === 3 ? 4.93 : 12.89);
+            if (order === 3) return psa + 23.79;
+            if (order === 2) return psa + (a.h ? 23.85 : 12.36);
+            return psa + [3.24, 12.03, 26.02, 26.02][a.h];
+          }
+          return psa;
+        }, 0);
       }
       
       function checkLipinskiRule(mw, logP, hbd, hba) {
@@ -1976,15 +2233,16 @@
         if (!smiles) return;
         
         try {
-          const parsed = parseSMILES(smiles);
-          const mw = calculateMolecularWeight({...parsed.atomCounts, H: parsed.totalH});
-          const logP = estimateLogP(smiles, parsed.atomCounts);
-          const hbd = countHBondDonors(smiles);
-          const hba = countHBondAcceptors(smiles, parsed.atomCounts);
-          const psa = estimatePSA(parsed.atomCounts);
+          const atoms = parseSMILES(smiles);
+          const mw = calculateMolecularWeight(atoms);
+          const logP = estimateLogP(atoms);
+          const hbd = countHBondDonors(atoms);
+          const hba = countHBondAcceptors(atoms);
+          const psa = estimatePSA(atoms);
           const drugLike = checkLipinskiRule(mw, logP, hbd, hba);
           
           // Update display
+          document.getElementById('smilesError').textContent = '';
           document.getElementById('molWeight').textContent = mw.toFixed(1);
           document.getElementById('logP').textContent = logP.toFixed(2);
           document.getElementById('hbd').textContent = hbd;
@@ -1996,7 +2254,11 @@
           createRadarChart(mw, logP, hbd, hba, psa);
           
         } catch (error) {
-          console.error('Property calculation error:', error);
+          document.getElementById('smilesError').textContent = `Can't calculate: ${error.message}`;
+          ['molWeight', 'logP', 'hbd', 'hba', 'psa', 'drugLike'].forEach(id =>
+            document.getElementById(id).textContent = '—');
+          const canvas = document.getElementById('radarChart');
+          canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         }
       }
       
@@ -2099,6 +2361,14 @@
         }
       });
       
+      // "Load Examples" steps through the list
+      document.getElementById('exampleMolecules').addEventListener('click', () => {
+        const select = document.getElementById('exampleSelect');
+        const names = Object.keys(exampleMolecules);
+        select.value = names[(names.indexOf(select.value) + 1) % names.length];
+        select.dispatchEvent(new Event('change'));
+      });
+      
       // Initialize with example
       document.getElementById('smilesInput').value = exampleMolecules.aspirin;
       calculateProperties();
@@ -2121,6 +2391,7 @@
       setTimeout(() => initAcidity(), 500);
       setTimeout(() => initMechanisms(), 700);
       setTimeout(() => initStereochemistry(), 900);
+      setTimeout(() => initNewman(), 900);
       setTimeout(() => initProperties(), 1100);
       
       // Smooth scrolling for navigation
@@ -2153,7 +2424,7 @@
       console.error('Global error:', e.error);
       const errorDiv = document.createElement('div');
       errorDiv.style.cssText = 'position:fixed;top:10px;right:10px;background:#fee;border:1px solid #fca5a5;padding:1rem;border-radius:8px;z-index:1000;max-width:300px;';
-      errorDiv.innerHTML = `<strong>Error:</strong> ${e.error.message}<br><small>Check console for details</small>`;
+      errorDiv.innerHTML = `<strong>Error:</strong> ${e.error ? e.error.message : e.message}<br><small>Check console for details</small>`;
       document.body.appendChild(errorDiv);
       setTimeout(() => errorDiv.remove(), 5000);
     });
