@@ -7,7 +7,7 @@ document.getElementById('goBtn').addEventListener('click', () => {
     return;
   }
 
-  const comingSoon = new Set(['genchem.html', 'mech.html']);
+  const comingSoon = new Set(['mech.html']);
 
   if (comingSoon.has(value)) {
     alert('Thanks for your interest! Resources for this subject are coming soon.');

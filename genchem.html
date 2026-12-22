@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>General Chemistry — Interactive Learning</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .site-header {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      padding: 2rem 0;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    
+    .site-header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    
+    .tagline {
+      color: #6b7280;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .lesson {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .lesson h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: #1f2937;
+    }
+    
+    .lesson-desc {
+      color: #6b7280;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+    }
+    
+    .row {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    
+    .col {
+      flex: 1 1 400px;
+      min-width: 350px;
+    }
+    
+    .demo-canvas {
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+      border-radius: 12px;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    
+    .control-panel {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .control-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+    
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .btn-secondary:hover {
+      background: #d1d5db;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    select {
+      padding: 0.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: white;
+      color: #374151;
+    }
+    
+    .mechanism-viewer {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .step-indicator {
+      background: #f3f4f6;
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .step-number {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    
+    .result-panel {
+      background: #f0f9ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .property-card {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+    }
+    
+    .property-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .property-label {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    
+    .molecular-formula {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      background: #f3f4f6;
+      padding: 0.5rem;
+      border-radius: 6px;
+      text-align: center;
+      margin: 1rem 0;
+    }
+    
+    .notes-section {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .notes-section h4 {
+      color: #92400e;
+      margin-bottom: 0.5rem;
+    }
+    
+    .energy-diagram {
+      width: 100%;
+      height: 300px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    
+    hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+      margin: 2rem 0;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .lesson {
+      animation: fadeIn 0.6s ease-out;
+    }
+    
+    .canvas-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(248, 250, 252, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-weight: 500;
+      z-index: 10;
+    }
+    
+    /* ---- General chemistry additions ---- */
+    
+    .ptable {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      gap: 2px;
+      margin-bottom: 0.5rem;
+    }
+    
+    .ptable button {
+      aspect-ratio: 1;
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: 3px;
+      background: #e5e7eb;
+      cursor: pointer;
+      font-size: clamp(0.4rem, 0.75vw, 0.72rem);
+      font-weight: 600;
+      color: #1f2937;
+      padding: 0;
+      line-height: 1;
+      transition: transform 0.12s ease;
+    }
+    
+    .ptable button:hover { transform: scale(1.18); z-index: 5; }
+    
+    .ptable button[aria-pressed="true"] {
+      outline: 3px solid #1f2937;
+      outline-offset: -1px;
+      transform: scale(1.18);
+      z-index: 6;
+    }
+    
+    .ptable .spacer { grid-column: span 1; }
+    
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: #4b5563;
+      align-items: center;
+    }
+    
+    .legend span.swatch {
+      display: inline-block;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 2px;
+      margin-right: 0.3rem;
+      vertical-align: -1px;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    
+    .element-card {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .element-symbol {
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 3.2rem;
+      text-align: center;
+      color: #1f2937;
+    }
+    
+    canvas.plot {
+      width: 100%;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      display: block;
+    }
+    
+    input[type="range"] { width: 100%; accent-color: #667eea; }
+    
+    input[type="number"] {
+      padding: 0.35rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      width: 6rem;
+      color: #374151;
+    }
+    
+    label.stack {
+      display: block;
+      flex: 1 1 150px;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+    
+    label.stack strong { display: block; margin-bottom: 0.15rem; }
+    
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .tabs button {
+      padding: 0.45rem 0.9rem;
+      border: 1px solid #d1d5db;
+      background: white;
+      color: #374151;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .tabs button[aria-pressed="true"] {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-color: transparent;
+    }
+    
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    
+    table.data th, table.data td {
+      border: 1px solid #e5e7eb;
+      padding: 0.4rem 0.5rem;
+      text-align: right;
+    }
+    
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    
+    table.data thead th { background: #f3f4f6; }
+    
+    .warn {
+      color: #b91c1c;
+      font-size: 0.9rem;
+      min-height: 1.2rem;
+    }
+    
+    .beaker {
+      width: 100%;
+      max-width: 170px;
+      margin: 0 auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>General Chemistry — Interactive Learning</h1>
+    <p class="tagline">Periodic trends, gas laws, equilibrium, titration curves, thermochemistry and kinetics — every number computed, not canned.</p>
+  </header>
+  
+  <main class="container">
+    <!-- 1. Periodic trends -->
+    <section class="lesson" id="periodic">
+      <h2>🧭 Periodic Trends</h2>
+      <p class="lesson-desc">Click any element to see where it sits in the trends. The table is shaded by the property you choose, and the plots show that property across the element's period and down its group.</p>
+      
+      <div class="control-panel">
+        <div class="control-row">
+          <label>
+            <strong>Property:</strong>
+            <select id="trendProperty">
+              <option value="r">Covalent radius (pm)</option>
+              <option value="i">First ionization energy (kJ/mol)</option>
+              <option value="x">Electronegativity (Pauling)</option>
+              <option value="m">Atomic mass (u)</option>
+            </select>
+          </label>
+          <label>
+            Shade table by property: <input id="shadeTable" type="checkbox" checked />
+          </label>
+        </div>
+      </div>
+      
+      <div class="ptable" id="ptable"></div>
+      <div class="legend" id="ptableLegend"></div>
+      
+      <div class="element-card" id="elementCard" style="margin-top: 1rem;">
+        <div class="element-symbol" id="elSymbol">C</div>
+        <div>
+          <div style="font-weight: 600;" id="elName">Carbon</div>
+          <div style="color: #6b7280; font-size: 0.9rem;" id="elMeta">Z = 6 · period 2 · group 14</div>
+        </div>
+      </div>
+      
+      <div class="property-grid">
+        <div class="property-card">
+          <div class="property-value" id="elRadius">—</div>
+          <div class="property-label">Covalent radius (pm)</div>
+        </div>
+        <div class="property-card">
+          <div class="property-value" id="elIE">—</div>
+          <div class="property-label">1st ionization energy (kJ/mol)</div>
+        </div>
+        <div class="property-card">
+          <div class="property-value" id="elEN">—</div>
+          <div class="property-label">Electronegativity</div>
+        </div>
+        <div class="property-card">
+          <div class="property-value" id="elMass">—</div>
+          <div class="property-label">Atomic mass (u)</div>
+        </div>
+      </div>
+      
+      <div class="row" style="margin-top: 1rem;">
+        <div class="col">
+          <canvas id="periodPlot" class="plot" width="560" height="260"></canvas>
+          <p style="color: #6b7280; font-size: 0.85rem; margin-top: 0.3rem;">Across the period (left to right)</p>
+        </div>
+        <div class="col">
+          <canvas id="groupPlot" class="plot" width="560" height="260"></canvas>
+          <p style="color: #6b7280; font-size: 0.85rem; margin-top: 0.3rem;">Down the group (top to bottom)</p>
+        </div>
+      </div>
+      
+      <div class="notes-section">
+        <h4>Why the trends go the way they do</h4>
+        <p id="trendNote">Radius falls across a period because each added proton pulls the same shell in tighter, and grows down a group because each row adds a shell.</p>
+      </div>
+      
+      <p style="color: #6b7280; font-size: 0.8rem; margin-top: 0.75rem;">Radii are Pyykkö covalent radii, one consistent scale for all 118 elements, so noble gases are included. Ionization energies are experimental values; electronegativities are on the Pauling scale and are undefined for several elements.</p>
+    </section>
+    
+    <hr />
+    
+    <!-- 2. Gas laws -->
+    <section class="lesson" id="gases">
+      <h2>🎈 Gas Laws</h2>
+      <p class="lesson-desc">Pick the quantity to solve for and move the others. The particles move at the real root-mean-square speed for the temperature and gas you choose, and the box width tracks the volume.</p>
+      
+      <div class="row">
+        <div class="col">
+          <canvas id="gasCanvas" class="plot" width="560" height="320"></canvas>
+          
+          <div class="control-panel" style="margin-top: 1rem;">
+            <div class="control-row">
+              <label>
+                <strong>Solve for:</strong>
+                <select id="gasSolveFor">
+                  <option value="P">Pressure</option>
+                  <option value="V">Volume</option>
+                  <option value="T">Temperature</option>
+                  <option value="n">Moles</option>
+                </select>
+              </label>
+              <label>
+                <strong>Gas:</strong>
+                <select id="gasSpecies">
+                  <option value="He">Helium</option>
+                  <option value="N2" selected>Nitrogen</option>
+                  <option value="O2">Oxygen</option>
+                  <option value="CO2">Carbon dioxide</option>
+                  <option value="CH4">Methane</option>
+                  <option value="H2O">Water vapour</option>
+                </select>
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack" id="wrapP">
+                <strong>Pressure: <span id="gasPLabel">1.00</span> atm</strong>
+                <input id="gasP" type="range" min="0.1" max="10" step="0.05" value="1" />
+              </label>
+              <label class="stack" id="wrapV">
+                <strong>Volume: <span id="gasVLabel">22.40</span> L</strong>
+                <input id="gasV" type="range" min="1" max="60" step="0.1" value="22.4" />
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack" id="wrapT">
+                <strong>Temperature: <span id="gasTLabel">273</span> K</strong>
+                <input id="gasT" type="range" min="100" max="1000" step="1" value="273" />
+              </label>
+              <label class="stack" id="wrapN">
+                <strong>Moles: <span id="gasNLabel">1.00</span> mol</strong>
+                <input id="gasN" type="range" min="0.1" max="5" step="0.05" value="1" />
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col">
+          <div class="result-panel">
+            <strong id="gasSolvedLabel">Pressure</strong> from PV = nRT:
+            <div class="property-value" id="gasSolved" style="font-size: 2rem;">1.00 atm</div>
+            <p class="warn" id="gasWarn"></p>
+          </div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="gasVrms">—</div>
+              <div class="property-label">v<sub>rms</sub> (m/s)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="gasDensity">—</div>
+              <div class="property-label">Density (g/L)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="gasVdw">—</div>
+              <div class="property-label">van der Waals P (atm)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="gasZ">—</div>
+              <div class="property-label">Compressibility Z</div>
+            </div>
+          </div>
+          
+          <canvas id="speedPlot" class="plot" width="560" height="220" style="margin-top: 1rem;"></canvas>
+          <p style="color: #6b7280; font-size: 0.85rem; margin-top: 0.3rem;">Maxwell–Boltzmann speed distribution</p>
+          
+          <div class="notes-section">
+            <h4>Reading the numbers</h4>
+            <p id="gasNote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <hr />
+    
+    <!-- 3. Equilibrium -->
+    <section class="lesson" id="equilibrium">
+      <h2>⚖️ Equilibrium &amp; Le Châtelier's Principle</h2>
+      <p class="lesson-desc">Set the starting concentrations and K, and the ICE table is solved numerically for the extent of reaction. Then apply a stress and watch the system move to its new equilibrium.</p>
+      
+      <div class="control-panel">
+        <div class="control-row">
+          <label>
+            <strong>Reaction:</strong>
+            <select id="eqReaction">
+              <option value="hi">H₂ + I₂ ⇌ 2 HI</option>
+              <option value="n2o4">N₂O₄ ⇌ 2 NO₂</option>
+              <option value="haber">N₂ + 3 H₂ ⇌ 2 NH₃</option>
+              <option value="ester">CH₃COOH + C₂H₅OH ⇌ ester + H₂O</option>
+            </select>
+          </label>
+          <label class="stack" style="flex: 0 1 11rem;">
+            <strong>K<sub>c</sub></strong>
+            <input id="eqK" type="number" step="any" value="54.3" />
+          </label>
+          <button id="eqReset" class="btn btn-secondary">Reset to start</button>
+        </div>
+        <div class="control-row" id="eqInitialRow"></div>
+      </div>
+      
+      <div class="row">
+        <div class="col">
+          <canvas id="eqCanvas" class="plot" width="560" height="300"></canvas>
+          <div class="control-row" style="margin-top: 0.75rem;">
+            <button class="btn btn-secondary" data-stress="addReactant">Add reactant</button>
+            <button class="btn btn-secondary" data-stress="addProduct">Add product</button>
+            <button class="btn btn-secondary" data-stress="compress">Halve the volume</button>
+            <button class="btn btn-secondary" data-stress="expand">Double the volume</button>
+            <button class="btn btn-secondary" data-stress="heat">Raise T by 100 K</button>
+            <button class="btn btn-secondary" data-stress="cool">Lower T by 100 K</button>
+          </div>
+        </div>
+        
+        <div class="col">
+          <table class="data" id="iceTable">
+            <thead>
+              <tr><th>Species</th><th>Initial</th><th>Change</th><th>Equilibrium</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="eqQ">—</div>
+              <div class="property-label">Reaction quotient Q</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="eqShift">—</div>
+              <div class="property-label">Shift direction</div>
+            </div>
+          </div>
+          
+          <div class="notes-section">
+            <h4>What just happened</h4>
+            <p id="eqNote">Equilibrium solved from the starting concentrations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <hr />
+    
+    <!-- 4. Titration -->
+    <section class="lesson" id="titration">
+      <h2>💧 Acid–Base Titration</h2>
+      <p class="lesson-desc">Every point on this curve is solved from the full charge-balance equation, not from the usual piecewise shortcuts, so the buffer region and the equivalence point come out where they really are.</p>
+      
+      <div class="row">
+        <div class="col">
+          <canvas id="titrationCanvas" class="plot" width="560" height="340"></canvas>
+          
+          <div class="control-panel" style="margin-top: 1rem;">
+            <div class="control-row">
+              <label>
+                <strong>Analyte:</strong>
+                <select id="titrantType">
+                  <option value="strongAcid">Strong acid (HCl)</option>
+                  <option value="weakAcid" selected>Weak acid (choose pKa)</option>
+                  <option value="weakBase">Weak base (choose pKb)</option>
+                </select>
+              </label>
+              <label class="stack" style="flex: 0 1 9rem;">
+                <strong>pK<sub>a</sub> / pK<sub>b</sub></strong>
+                <input id="titrantPka" type="number" step="0.1" value="4.76" />
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack">
+                <strong>Analyte concentration: <span id="titCaLabel">0.100</span> M</strong>
+                <input id="titCa" type="range" min="0.005" max="0.5" step="0.005" value="0.1" />
+              </label>
+              <label class="stack">
+                <strong>Titrant concentration: <span id="titCbLabel">0.100</span> M</strong>
+                <input id="titCb" type="range" min="0.005" max="0.5" step="0.005" value="0.1" />
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack">
+                <strong>Titrant added: <span id="titVbLabel">0.0</span> mL</strong>
+                <input id="titVb" type="range" min="0" max="50" step="0.1" value="0" />
+              </label>
+              <label>
+                <strong>Indicator:</strong>
+                <select id="titIndicator">
+                  <option value="none">None</option>
+                  <option value="methylOrange">Methyl orange</option>
+                  <option value="bromothymol">Bromothymol blue</option>
+                  <option value="phenolphthalein" selected>Phenolphthalein</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col">
+          <canvas id="beakerCanvas" class="beaker" width="200" height="220"></canvas>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="titPh">—</div>
+              <div class="property-label">pH</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="titEquiv">—</div>
+              <div class="property-label">Equivalence volume (mL)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="titRegion">—</div>
+              <div class="property-label">Where you are</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="titEquivPh">—</div>
+              <div class="property-label">pH at equivalence</div>
+            </div>
+          </div>
+          
+          <div class="notes-section">
+            <h4>Reading the curve</h4>
+            <p id="titNote"></p>
+          </div>
+        </div>
+      </div>
+      
+      <p style="color: #6b7280; font-size: 0.8rem; margin-top: 0.75rem;">Analyte volume is fixed at 25.00 mL. Activity coefficients are ignored, which is the usual first-course assumption; at 0.5 M the real pH differs by a few hundredths.</p>
+    </section>
+    
+    <hr />
+    
+    <!-- 5. Thermochemistry and kinetics -->
+    <section class="lesson" id="thermokinetics">
+      <h2>🔥 Thermochemistry &amp; Kinetics</h2>
+      <p class="lesson-desc">How far downhill a reaction goes, and how fast it gets there — two different questions, which is the single most useful thing to keep straight in this course.</p>
+      
+      <div class="tabs" id="tkTabs">
+        <button data-tab="energy" aria-pressed="true">Energy diagram</button>
+        <button data-tab="rate">Rate laws</button>
+        <button data-tab="arrhenius">Arrhenius</button>
+      </div>
+      
+      <div class="row" id="tkEnergy">
+        <div class="col">
+          <canvas id="energyCanvas" class="plot" width="560" height="320"></canvas>
+        </div>
+        <div class="col">
+          <div class="control-panel">
+            <div class="control-row">
+              <label class="stack">
+                <strong>ΔH = <span id="dhLabel">−92</span> kJ/mol</strong>
+                <input id="dhSlider" type="range" min="-250" max="250" step="2" value="-92" />
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack">
+                <strong>Forward E<sub>a</sub> = <span id="eaLabel">120</span> kJ/mol</strong>
+                <input id="eaSlider" type="range" min="5" max="300" step="5" value="120" />
+              </label>
+            </div>
+            <div class="control-row">
+              <label>
+                Show catalysed path: <input id="showCatalyst" type="checkbox" />
+              </label>
+            </div>
+          </div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="eaReverse">—</div>
+              <div class="property-label">Reverse E<sub>a</sub> (kJ/mol)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="thermLabel">—</div>
+              <div class="property-label">Thermodynamics</div>
+            </div>
+          </div>
+          
+          <div class="notes-section">
+            <h4>The relationship</h4>
+            <p id="energyNote"></p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row" id="tkRate" style="display: none;">
+        <div class="col">
+          <canvas id="rateCanvas" class="plot" width="560" height="320"></canvas>
+        </div>
+        <div class="col">
+          <div class="control-panel">
+            <div class="control-row">
+              <label>
+                <strong>Order:</strong>
+                <select id="rateOrder">
+                  <option value="0">Zero order</option>
+                  <option value="1" selected>First order</option>
+                  <option value="2">Second order</option>
+                </select>
+              </label>
+              <label>
+                <strong>Plot:</strong>
+                <select id="ratePlotType">
+                  <option value="conc">[A] vs t</option>
+                  <option value="linear">Linearized plot</option>
+                </select>
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack">
+                <strong>[A]₀ = <span id="a0Label">1.00</span> M</strong>
+                <input id="a0Slider" type="range" min="0.1" max="2" step="0.05" value="1" />
+              </label>
+              <label class="stack">
+                <strong>k = <span id="kLabel">0.100</span></strong>
+                <input id="kSlider" type="range" min="0.01" max="1" step="0.01" value="0.1" />
+              </label>
+            </div>
+          </div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="halfLife">—</div>
+              <div class="property-label">Half-life (s)</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="kUnits">—</div>
+              <div class="property-label">Units of k</div>
+            </div>
+          </div>
+          
+          <div class="notes-section">
+            <h4>How to spot the order from data</h4>
+            <p id="rateNote"></p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row" id="tkArrhenius" style="display: none;">
+        <div class="col">
+          <canvas id="arrheniusCanvas" class="plot" width="560" height="320"></canvas>
+        </div>
+        <div class="col">
+          <div class="control-panel">
+            <div class="control-row">
+              <label class="stack">
+                <strong>E<sub>a</sub> = <span id="arrEaLabel">50</span> kJ/mol</strong>
+                <input id="arrEa" type="range" min="10" max="200" step="5" value="50" />
+              </label>
+            </div>
+            <div class="control-row">
+              <label class="stack">
+                <strong>Temperature = <span id="arrTLabel">298</span> K</strong>
+                <input id="arrT" type="range" min="250" max="600" step="2" value="298" />
+              </label>
+            </div>
+          </div>
+          
+          <div class="property-grid">
+            <div class="property-card">
+              <div class="property-value" id="arrK">—</div>
+              <div class="property-label">k / A at this T</div>
+            </div>
+            <div class="property-card">
+              <div class="property-value" id="arrRatio">—</div>
+              <div class="property-label">Rate change per +10 K</div>
+            </div>
+          </div>
+          
+          <div class="notes-section">
+            <h4>The rule of thumb, checked</h4>
+            <p id="arrNote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <p style="text-align: center; color: rgba(255,255,255,0.85); margin-bottom: 2rem;">
+      <a href="index.html" style="color: white;">← Back to subjects</a>
+    </p>
+  </main>
+  
+  <script>
+    const ELEMENTS = [{"z":1,"s":"H","n":"Hydrogen","g":1,"p":1,"b":"s","m":1.008,"r":32,"i":1312.0,"x":2.2,"cat":"Nonmetals"},{"z":2,"s":"He","n":"Helium","g":18,"p":1,"b":"s","m":4.003,"r":46,"i":2372.3,"x":null,"cat":"Noble gases"},{"z":3,"s":"Li","n":"Lithium","g":1,"p":2,"b":"s","m":6.94,"r":133,"i":520.2,"x":0.98,"cat":"Alkali metals"},{"z":4,"s":"Be","n":"Beryllium","g":2,"p":2,"b":"s","m":9.012,"r":102,"i":899.5,"x":1.57,"cat":"Alkaline earth metals"},{"z":5,"s":"B","n":"Boron","g":13,"p":2,"b":"p","m":10.81,"r":85,"i":800.6,"x":2.04,"cat":"Metalloids"},{"z":6,"s":"C","n":"Carbon","g":14,"p":2,"b":"p","m":12.011,"r":75,"i":1086.4,"x":2.55,"cat":"Nonmetals"},{"z":7,"s":"N","n":"Nitrogen","g":15,"p":2,"b":"p","m":14.007,"r":71,"i":1402.3,"x":3.04,"cat":"Nonmetals"},{"z":8,"s":"O","n":"Oxygen","g":16,"p":2,"b":"p","m":15.999,"r":63,"i":1313.9,"x":3.44,"cat":"Nonmetals"},{"z":9,"s":"F","n":"Fluorine","g":17,"p":2,"b":"p","m":18.998,"r":64,"i":1681.0,"x":3.98,"cat":"Halogens"},{"z":10,"s":"Ne","n":"Neon","g":18,"p":2,"b":"p","m":20.18,"r":67,"i":2080.7,"x":null,"cat":"Noble gases"},{"z":11,"s":"Na","n":"Sodium","g":1,"p":3,"b":"s","m":22.99,"r":155,"i":495.8,"x":0.93,"cat":"Alkali metals"},{"z":12,"s":"Mg","n":"Magnesium","g":2,"p":3,"b":"s","m":24.305,"r":139,"i":737.7,"x":1.31,"cat":"Alkaline earth metals"},{"z":13,"s":"Al","n":"Aluminum","g":13,"p":3,"b":"p","m":26.982,"r":126,"i":577.5,"x":1.61,"cat":"Poor metals"},{"z":14,"s":"Si","n":"Silicon","g":14,"p":3,"b":"p","m":28.085,"r":116,"i":786.5,"x":1.9,"cat":"Metalloids"},{"z":15,"s":"P","n":"Phosphorus","g":15,"p":3,"b":"p","m":30.974,"r":111,"i":1011.8,"x":2.19,"cat":"Nonmetals"},{"z":16,"s":"S","n":"Sulfur","g":16,"p":3,"b":"p","m":32.06,"r":103,"i":999.6,"x":2.58,"cat":"Nonmetals"},{"z":17,"s":"Cl","n":"Chlorine","g":17,"p":3,"b":"p","m":35.45,"r":99,"i":1251.2,"x":3.16,"cat":"Halogens"},{"z":18,"s":"Ar","n":"Argon","g":18,"p":3,"b":"p","m":39.948,"r":96,"i":1520.6,"x":null,"cat":"Noble gases"},{"z":19,"s":"K","n":"Potassium","g":1,"p":4,"b":"s","m":39.098,"r":196,"i":418.8,"x":0.82,"cat":"Alkali metals"},{"z":20,"s":"Ca","n":"Calcium","g":2,"p":4,"b":"s","m":40.078,"r":171,"i":589.8,"x":1.0,"cat":"Alkaline earth metals"},{"z":21,"s":"Sc","n":"Scandium","g":3,"p":4,"b":"d","m":44.956,"r":148,"i":633.1,"x":1.36,"cat":"Transition metals"},{"z":22,"s":"Ti","n":"Titanium","g":4,"p":4,"b":"d","m":47.867,"r":136,"i":658.8,"x":1.54,"cat":"Transition metals"},{"z":23,"s":"V","n":"Vanadium","g":5,"p":4,"b":"d","m":50.941,"r":134,"i":650.9,"x":1.63,"cat":"Transition metals"},{"z":24,"s":"Cr","n":"Chromium","g":6,"p":4,"b":"d","m":51.996,"r":122,"i":652.9,"x":1.66,"cat":"Transition metals"},{"z":25,"s":"Mn","n":"Manganese","g":7,"p":4,"b":"d","m":54.938,"r":119,"i":717.3,"x":1.55,"cat":"Transition metals"},{"z":26,"s":"Fe","n":"Iron","g":8,"p":4,"b":"d","m":55.845,"r":116,"i":762.5,"x":1.83,"cat":"Transition metals"},{"z":27,"s":"Co","n":"Cobalt","g":9,"p":4,"b":"d","m":58.933,"r":111,"i":760.4,"x":1.88,"cat":"Transition metals"},{"z":28,"s":"Ni","n":"Nickel","g":10,"p":4,"b":"d","m":58.693,"r":110,"i":737.1,"x":1.91,"cat":"Transition metals"},{"z":29,"s":"Cu","n":"Copper","g":11,"p":4,"b":"d","m":63.546,"r":112,"i":745.5,"x":1.9,"cat":"Transition metals"},{"z":30,"s":"Zn","n":"Zinc","g":12,"p":4,"b":"d","m":65.38,"r":118,"i":906.4,"x":1.65,"cat":"Transition metals"},{"z":31,"s":"Ga","n":"Gallium","g":13,"p":4,"b":"p","m":69.723,"r":124,"i":578.8,"x":1.81,"cat":"Poor metals"},{"z":32,"s":"Ge","n":"Germanium","g":14,"p":4,"b":"p","m":72.63,"r":121,"i":762.2,"x":2.01,"cat":"Metalloids"},{"z":33,"s":"As","n":"Arsenic","g":15,"p":4,"b":"p","m":74.922,"r":121,"i":944.4,"x":2.18,"cat":"Metalloids"},{"z":34,"s":"Se","n":"Selenium","g":16,"p":4,"b":"p","m":78.971,"r":116,"i":941.0,"x":2.55,"cat":"Nonmetals"},{"z":35,"s":"Br","n":"Bromine","g":17,"p":4,"b":"p","m":79.904,"r":114,"i":1139.9,"x":2.96,"cat":"Halogens"},{"z":36,"s":"Kr","n":"Krypton","g":18,"p":4,"b":"p","m":83.798,"r":117,"i":1350.8,"x":null,"cat":"Noble gases"},{"z":37,"s":"Rb","n":"Rubidium","g":1,"p":5,"b":"s","m":85.468,"r":210,"i":403.0,"x":0.82,"cat":"Alkali metals"},{"z":38,"s":"Sr","n":"Strontium","g":2,"p":5,"b":"s","m":87.62,"r":185,"i":549.5,"x":0.95,"cat":"Alkaline earth metals"},{"z":39,"s":"Y","n":"Yttrium","g":3,"p":5,"b":"d","m":88.906,"r":163,"i":599.9,"x":1.22,"cat":"Transition metals"},{"z":40,"s":"Zr","n":"Zirconium","g":4,"p":5,"b":"d","m":91.224,"r":154,"i":640.1,"x":1.33,"cat":"Transition metals"},{"z":41,"s":"Nb","n":"Niobium","g":5,"p":5,"b":"d","m":92.906,"r":147,"i":652.1,"x":1.6,"cat":"Transition metals"},{"z":42,"s":"Mo","n":"Molybdenum","g":6,"p":5,"b":"d","m":95.95,"r":138,"i":684.3,"x":2.16,"cat":"Transition metals"},{"z":43,"s":"Tc","n":"Technetium","g":7,"p":5,"b":"d","m":97.907,"r":128,"i":686.9,"x":2.1,"cat":"Transition metals"},{"z":44,"s":"Ru","n":"Ruthenium","g":8,"p":5,"b":"d","m":101.07,"r":125,"i":710.2,"x":2.2,"cat":"Transition metals"},{"z":45,"s":"Rh","n":"Rhodium","g":9,"p":5,"b":"d","m":102.906,"r":125,"i":719.7,"x":2.28,"cat":"Transition metals"},{"z":46,"s":"Pd","n":"Palladium","g":10,"p":5,"b":"d","m":106.42,"r":120,"i":804.4,"x":2.2,"cat":"Transition metals"},{"z":47,"s":"Ag","n":"Silver","g":11,"p":5,"b":"d","m":107.868,"r":128,"i":731.0,"x":1.93,"cat":"Transition metals"},{"z":48,"s":"Cd","n":"Cadmium","g":12,"p":5,"b":"d","m":112.414,"r":136,"i":867.8,"x":1.69,"cat":"Transition metals"},{"z":49,"s":"In","n":"Indium","g":13,"p":5,"b":"p","m":114.818,"r":142,"i":558.3,"x":1.78,"cat":"Poor metals"},{"z":50,"s":"Sn","n":"Tin","g":14,"p":5,"b":"p","m":118.71,"r":140,"i":708.6,"x":1.96,"cat":"Poor metals"},{"z":51,"s":"Sb","n":"Antimony","g":15,"p":5,"b":"p","m":121.76,"r":140,"i":830.6,"x":2.05,"cat":"Metalloids"},{"z":52,"s":"Te","n":"Tellurium","g":16,"p":5,"b":"p","m":127.6,"r":136,"i":869.3,"x":2.1,"cat":"Metalloids"},{"z":53,"s":"I","n":"Iodine","g":17,"p":5,"b":"p","m":126.904,"r":133,"i":1008.4,"x":2.66,"cat":"Halogens"},{"z":54,"s":"Xe","n":"Xenon","g":18,"p":5,"b":"p","m":131.293,"r":131,"i":1170.3,"x":2.6,"cat":"Noble gases"},{"z":55,"s":"Cs","n":"Cesium","g":1,"p":6,"b":"s","m":132.905,"r":232,"i":375.7,"x":0.79,"cat":"Alkali metals"},{"z":56,"s":"Ba","n":"Barium","g":2,"p":6,"b":"s","m":137.327,"r":196,"i":502.8,"x":0.89,"cat":"Alkaline earth metals"},{"z":57,"s":"La","n":"Lanthanum","g":3,"p":6,"b":"d","m":138.905,"r":180,"i":538.1,"x":1.1,"cat":"Lanthanides"},{"z":58,"s":"Ce","n":"Cerium","g":null,"p":6,"b":"f","m":140.116,"r":163,"i":534.4,"x":1.12,"cat":"Lanthanides"},{"z":59,"s":"Pr","n":"Praseodymium","g":null,"p":6,"b":"f","m":140.908,"r":176,"i":527.8,"x":1.13,"cat":"Lanthanides"},{"z":60,"s":"Nd","n":"Neodymium","g":null,"p":6,"b":"f","m":144.242,"r":174,"i":533.1,"x":1.14,"cat":"Lanthanides"},{"z":61,"s":"Pm","n":"Promethium","g":null,"p":6,"b":"f","m":144.913,"r":173,"i":538.6,"x":null,"cat":"Lanthanides"},{"z":62,"s":"Sm","n":"Samarium","g":null,"p":6,"b":"f","m":150.36,"r":172,"i":544.5,"x":1.17,"cat":"Lanthanides"},{"z":63,"s":"Eu","n":"Europium","g":null,"p":6,"b":"f","m":151.964,"r":168,"i":547.1,"x":null,"cat":"Lanthanides"},{"z":64,"s":"Gd","n":"Gadolinium","g":null,"p":6,"b":"f","m":157.25,"r":169,"i":593.4,"x":1.2,"cat":"Lanthanides"},{"z":65,"s":"Tb","n":"Terbium","g":null,"p":6,"b":"f","m":158.925,"r":168,"i":565.8,"x":null,"cat":"Lanthanides"},{"z":66,"s":"Dy","n":"Dysprosium","g":null,"p":6,"b":"f","m":162.5,"r":167,"i":573.0,"x":1.22,"cat":"Lanthanides"},{"z":67,"s":"Ho","n":"Holmium","g":null,"p":6,"b":"f","m":164.93,"r":166,"i":581.0,"x":1.23,"cat":"Lanthanides"},{"z":68,"s":"Er","n":"Erbium","g":null,"p":6,"b":"f","m":167.259,"r":165,"i":589.3,"x":1.24,"cat":"Lanthanides"},{"z":69,"s":"Tm","n":"Thulium","g":null,"p":6,"b":"f","m":168.934,"r":164,"i":596.7,"x":1.25,"cat":"Lanthanides"},{"z":70,"s":"Yb","n":"Ytterbium","g":null,"p":6,"b":"f","m":173.045,"r":170,"i":603.4,"x":null,"cat":"Lanthanides"},{"z":71,"s":"Lu","n":"Lutetium","g":null,"p":6,"b":"f","m":174.967,"r":162,"i":523.5,"x":1.0,"cat":"Transition metals"},{"z":72,"s":"Hf","n":"Hafnium","g":4,"p":6,"b":"d","m":178.49,"r":152,"i":658.5,"x":1.3,"cat":"Transition metals"},{"z":73,"s":"Ta","n":"Tantalum","g":5,"p":6,"b":"d","m":180.948,"r":146,"i":728.4,"x":1.5,"cat":"Transition metals"},{"z":74,"s":"W","n":"Tungsten","g":6,"p":6,"b":"d","m":183.84,"r":137,"i":758.8,"x":1.7,"cat":"Transition metals"},{"z":75,"s":"Re","n":"Rhenium","g":7,"p":6,"b":"d","m":186.207,"r":131,"i":755.8,"x":1.9,"cat":"Transition metals"},{"z":76,"s":"Os","n":"Osmium","g":8,"p":6,"b":"d","m":190.23,"r":129,"i":814.2,"x":2.2,"cat":"Transition metals"},{"z":77,"s":"Ir","n":"Iridium","g":9,"p":6,"b":"d","m":192.217,"r":122,"i":865.2,"x":2.2,"cat":"Transition metals"},{"z":78,"s":"Pt","n":"Platinum","g":10,"p":6,"b":"d","m":195.084,"r":123,"i":864.4,"x":2.2,"cat":"Transition metals"},{"z":79,"s":"Au","n":"Gold","g":11,"p":6,"b":"d","m":196.967,"r":124,"i":890.1,"x":2.4,"cat":"Transition metals"},{"z":80,"s":"Hg","n":"Mercury","g":12,"p":6,"b":"d","m":200.592,"r":133,"i":1007.1,"x":1.9,"cat":"Transition metals"},{"z":81,"s":"Tl","n":"Thallium","g":13,"p":6,"b":"p","m":204.38,"r":144,"i":589.4,"x":1.8,"cat":"Poor metals"},{"z":82,"s":"Pb","n":"Lead","g":14,"p":6,"b":"p","m":207.2,"r":144,"i":715.6,"x":1.8,"cat":"Poor metals"},{"z":83,"s":"Bi","n":"Bismuth","g":15,"p":6,"b":"p","m":208.98,"r":151,"i":702.9,"x":1.9,"cat":"Poor metals"},{"z":84,"s":"Po","n":"Polonium","g":16,"p":6,"b":"p","m":209.0,"r":145,"i":812.2,"x":2.0,"cat":"Metalloids"},{"z":85,"s":"At","n":"Astatine","g":17,"p":6,"b":"p","m":210.0,"r":147,"i":899.0,"x":2.2,"cat":"Halogens"},{"z":86,"s":"Rn","n":"Radon","g":18,"p":6,"b":"p","m":222.0,"r":142,"i":1037.1,"x":null,"cat":"Noble gases"},{"z":87,"s":"Fr","n":"Francium","g":1,"p":7,"b":"s","m":223.0,"r":223,"i":393.0,"x":0.7,"cat":"Alkali metals"},{"z":88,"s":"Ra","n":"Radium","g":2,"p":7,"b":"s","m":226.0,"r":201,"i":509.3,"x":0.9,"cat":"Alkaline earth metals"},{"z":89,"s":"Ac","n":"Actinium","g":3,"p":7,"b":"d","m":227.0,"r":186,"i":519.1,"x":1.1,"cat":"Actinides"},{"z":90,"s":"Th","n":"Thorium","g":null,"p":7,"b":"f","m":232.038,"r":175,"i":608.5,"x":1.3,"cat":"Actinides"},{"z":91,"s":"Pa","n":"Protactinium","g":null,"p":7,"b":"f","m":231.036,"r":169,"i":568.3,"x":1.5,"cat":"Actinides"},{"z":92,"s":"U","n":"Uranium","g":null,"p":7,"b":"f","m":238.029,"r":170,"i":597.6,"x":1.7,"cat":"Actinides"},{"z":93,"s":"Np","n":"Neptunium","g":null,"p":7,"b":"f","m":237.0,"r":171,"i":604.5,"x":1.3,"cat":"Actinides"},{"z":94,"s":"Pu","n":"Plutonium","g":null,"p":7,"b":"f","m":244.0,"r":172,"i":581.4,"x":1.3,"cat":"Actinides"},{"z":95,"s":"Am","n":"Americium","g":null,"p":7,"b":"f","m":243.0,"r":166,"i":576.4,"x":null,"cat":"Actinides"},{"z":96,"s":"Cm","n":"Curium","g":null,"p":7,"b":"f","m":247.0,"r":166,"i":578.2,"x":null,"cat":"Actinides"},{"z":97,"s":"Bk","n":"Berkelium","g":null,"p":7,"b":"f","m":247.0,"r":168,"i":598.0,"x":null,"cat":"Actinides"},{"z":98,"s":"Cf","n":"Californium","g":null,"p":7,"b":"f","m":251.0,"r":168,"i":606.1,"x":null,"cat":"Actinides"},{"z":99,"s":"Es","n":"Einsteinium","g":null,"p":7,"b":"f","m":252.0,"r":165,"i":614.5,"x":null,"cat":"Actinides"},{"z":100,"s":"Fm","n":"Fermium","g":null,"p":7,"b":"f","m":257.0,"r":167,"i":627.2,"x":null,"cat":"Actinides"},{"z":101,"s":"Md","n":"Mendelevium","g":null,"p":7,"b":"f","m":258.0,"r":173,"i":634.9,"x":null,"cat":"Actinides"},{"z":102,"s":"No","n":"Nobelium","g":null,"p":7,"b":"f","m":259.0,"r":176,"i":639.3,"x":null,"cat":"Actinides"},{"z":103,"s":"Lr","n":"Lawrencium","g":null,"p":7,"b":"f","m":262.0,"r":161,"i":478.6,"x":null,"cat":"Transition metals"},{"z":104,"s":"Rf","n":"Rutherfordium","g":4,"p":7,"b":"d","m":267.0,"r":157,"i":580.8,"x":null,"cat":"Transition metals"},{"z":105,"s":"Db","n":"Dubnium","g":5,"p":7,"b":"d","m":268.0,"r":149,"i":656.1,"x":null,"cat":"Transition metals"},{"z":106,"s":"Sg","n":"Seaborgium","g":6,"p":7,"b":"d","m":271.0,"r":143,"i":752.6,"x":null,"cat":"Transition metals"},{"z":107,"s":"Bh","n":"Bohrium","g":7,"p":7,"b":"d","m":274.0,"r":141,"i":742.9,"x":null,"cat":"Transition metals"},{"z":108,"s":"Hs","n":"Hassium","g":8,"p":7,"b":"d","m":269.0,"r":134,"i":733.3,"x":null,"cat":"Transition metals"},{"z":109,"s":"Mt","n":"Meitnerium","g":9,"p":7,"b":"d","m":276.0,"r":129,"i":null,"x":null,"cat":"Transition metals"},{"z":110,"s":"Ds","n":"Darmstadtium","g":10,"p":7,"b":"d","m":281.0,"r":128,"i":null,"x":null,"cat":"Transition metals"},{"z":111,"s":"Rg","n":"Roentgenium","g":11,"p":7,"b":"d","m":281.0,"r":121,"i":null,"x":null,"cat":"Transition metals"},{"z":112,"s":"Cn","n":"Copernicium","g":12,"p":7,"b":"d","m":285.0,"r":122,"i":null,"x":null,"cat":"Transition metals"},{"z":113,"s":"Nh","n":"Nihonium","g":13,"p":7,"b":"p","m":286.0,"r":136,"i":null,"x":null,"cat":"Poor metals"},{"z":114,"s":"Fl","n":"Flerovium","g":14,"p":7,"b":"p","m":289.0,"r":143,"i":null,"x":null,"cat":"Poor metals"},{"z":115,"s":"Mc","n":"Moscovium","g":15,"p":7,"b":"p","m":288.0,"r":162,"i":null,"x":null,"cat":"Poor metals"},{"z":116,"s":"Lv","n":"Livermorium","g":16,"p":7,"b":"p","m":293.0,"r":175,"i":null,"x":null,"cat":"Poor metals"},{"z":117,"s":"Ts","n":"Tennessine","g":17,"p":7,"b":"p","m":294.0,"r":165,"i":null,"x":null,"cat":"Halogens"},{"z":118,"s":"Og","n":"Oganesson","g":18,"p":7,"b":"p","m":294.0,"r":157,"i":null,"x":null,"cat":"Noble gases"}];
+    
+    // ---------- shared helpers ----------
+    
+    const $ = id => document.getElementById(id);
+    
+    // Sizes the canvas for the display's pixel ratio and returns a context
+    // whose coordinates are CSS pixels, so nothing is drawn blurry.
+    function surface(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(canvas.clientWidth || canvas.getAttribute('width'));
+      const h = Number(canvas.dataset.h || canvas.getAttribute('height'));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.dataset.h = h;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '12px system-ui, sans-serif';
+      return { ctx, w, h };
+    }
+    
+    const niceStep = span => {
+      const raw = span / 5;
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      return [1, 2, 2.5, 5, 10].find(m => m * mag >= raw * 0.999) * mag;
+    };
+    
+    const fmt = (v, digits = 3) => {
+      if (!isFinite(v)) return '—';
+      const a = Math.abs(v);
+      if (a !== 0 && (a < 1e-3 || a >= 1e6)) return v.toExponential(2);
+      return Number(v.toPrecision(digits)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+    };
+    
+    // One plotting routine for every chart on the page.
+    // series: [{ points: [{x, y, label}], color, kind: 'line'|'bar'|'scatter', dash }]
+    function drawChart(canvas, opts) {
+      const { ctx, w, h } = surface(canvas);
+      const series = opts.series.filter(s => s.points.length);
+      const pad = { left: 56, right: 14, top: opts.title ? 28 : 14, bottom: opts.xTickLabels ? 44 : 34 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      if (!series.length || plotW <= 0) return null;
+      
+      const all = series.flatMap(s => s.points);
+      let xMin = opts.xMin ?? Math.min(...all.map(p => p.x));
+      let xMax = opts.xMax ?? Math.max(...all.map(p => p.x));
+      let yMin = opts.yMin ?? Math.min(...all.map(p => p.y));
+      let yMax = opts.yMax ?? Math.max(...all.map(p => p.y));
+      if (opts.yZero) yMin = Math.min(0, yMin);
+      if (xMax - xMin < 1e-12) { xMin -= 0.5; xMax += 0.5; }
+      if (yMax - yMin < 1e-12) { yMin -= 0.5; yMax += 0.5; }
+      if (opts.yPad !== false) {
+        const slack = (yMax - yMin) * 0.08;
+        yMin -= slack; yMax += slack;
+      }
+      // Bars need a half-slot of room on each side
+      if (series.some(s => s.kind === 'bar')) {
+        const slot = (xMax - xMin) / Math.max(1, all.length - 1) || 1;
+        xMin -= slot / 2; xMax += slot / 2;
+      }
+      
+      const X = x => pad.left + (x - xMin) / (xMax - xMin) * plotW;
+      const Y = y => pad.top + plotH - (y - yMin) / (yMax - yMin) * plotH;
+      
+      // Gridlines and y labels
+      ctx.strokeStyle = '#eef0f4';
+      ctx.fillStyle = '#6b7280';
+      ctx.lineWidth = 1;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const yStep = niceStep(yMax - yMin);
+      for (let v = Math.ceil(yMin / yStep) * yStep; v <= yMax + 1e-9; v += yStep) {
+        const y = Y(v);
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+        ctx.fillText(fmt(v, 3), pad.left - 6, y);
+      }
+      
+      // Axes
+      ctx.strokeStyle = '#9ca3af';
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(w - pad.right, pad.top + plotH);
+      ctx.stroke();
+      
+      // x tick labels: either supplied per point, or numeric ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#6b7280';
+      if (opts.xTickLabels) {
+        const pts = series[0].points;
+        const every = Math.ceil(pts.length / 18);
+        pts.forEach((p, i) => {
+          if (i % every) return;
+          ctx.fillText(p.label ?? fmt(p.x, 3), X(p.x), pad.top + plotH + 6);
+        });
+      } else {
+        const xStep = niceStep(xMax - xMin);
+        for (let v = Math.ceil(xMin / xStep) * xStep; v <= xMax + 1e-9; v += xStep) {
+          ctx.fillText(fmt(v, 3), X(v), pad.top + plotH + 6);
+        }
+      }
+      
+      // Axis titles
+      if (opts.xLabel) {
+        ctx.fillStyle = '#4b5563';
+        ctx.fillText(opts.xLabel, pad.left + plotW / 2, h - 14);
+      }
+      if (opts.yLabel) {
+        ctx.save();
+        ctx.translate(13, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#4b5563';
+        ctx.fillText(opts.yLabel, 0, 0);
+        ctx.restore();
+      }
+      if (opts.title) {
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '600 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(opts.title, pad.left, 8);
+        ctx.font = '12px system-ui, sans-serif';
+      }
+      
+      // Series
+      series.forEach(s => {
+        const color = s.color || '#667eea';
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(s.dash || []);
+        if (s.kind === 'bar') {
+          const slotW = Math.min(46, plotW / series[0].points.length * 0.62);
+          s.points.forEach(p => {
+            const y = Y(Math.max(p.y, yMin));
+            ctx.fillStyle = p.color || color;
+            ctx.fillRect(X(p.x) - slotW / 2, y, slotW, Y(Math.max(0, yMin)) - y);
+          });
+        } else {
+          ctx.beginPath();
+          s.points.forEach((p, i) => i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (s.kind !== 'line' || s.points.length <= 40) {
+            s.points.forEach(p => {
+              ctx.beginPath();
+              ctx.arc(X(p.x), Y(p.y), 3, 0, 2 * Math.PI);
+              ctx.fill();
+            });
+          }
+        }
+        ctx.setLineDash([]);
+      });
+      
+      // Highlighted point
+      if (opts.highlight) {
+        const p = opts.highlight;
+        ctx.strokeStyle = '#e53e3e';
+        ctx.fillStyle = '#e53e3e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(X(p.x), Y(p.y), 6, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      
+      return { X, Y, pad, plotW, plotH, ctx, w, h, xMin, xMax, yMin, yMax };
+    }
+    
+    // ---------- 1. Periodic trends ----------
+    
+    const PROPERTY_META = {
+      r: { label: 'Covalent radius', unit: 'pm', axis: 'radius (pm)' },
+      i: { label: 'First ionization energy', unit: 'kJ/mol', axis: 'IE₁ (kJ/mol)' },
+      x: { label: 'Electronegativity', unit: '', axis: 'electronegativity' },
+      m: { label: 'Atomic mass', unit: 'u', axis: 'mass (u)' }
+    };
+    
+    const CATEGORY_COLORS = {
+      'Alkali metals': '#f59e0b',
+      'Alkaline earth metals': '#fbbf24',
+      'Transition metals': '#93c5fd',
+      'Poor metals': '#a5b4fc',
+      'Metalloids': '#6ee7b7',
+      'Nonmetals': '#86efac',
+      'Halogens': '#fca5a5',
+      'Noble gases': '#c4b5fd',
+      'Lanthanides': '#f9a8d4',
+      'Actinides': '#f0abfc'
+    };
+    
+    const byZ = new Map(ELEMENTS.map(e => [e.z, e]));
+    let selectedZ = 6;
+    
+    const propertyValues = key => ELEMENTS.map(e => e[key]).filter(v => v != null);
+    
+    function shadeColor(value, key) {
+      if (value == null) return '#e5e7eb';
+      const vals = propertyValues(key);
+      const lo = Math.min(...vals), hi = Math.max(...vals);
+      const t = Math.pow((value - lo) / (hi - lo || 1), key === 'm' ? 0.5 : 1);
+      // pale yellow to deep indigo
+      const from = [254, 243, 199], to = [67, 56, 202];
+      const mix = from.map((c, i) => Math.round(c + (to[i] - c) * t));
+      return `rgb(${mix.join(',')})`;
+    }
+    
+    function buildPeriodicTable() {
+      const table = $('ptable');
+      const key = $('trendProperty').value;
+      const shade = $('shadeTable').checked;
+      table.innerHTML = '';
+      
+      const fBlock = ELEMENTS.filter(e => e.g == null);
+      const cell = el => {
+        if (!el) {
+          const blank = document.createElement('div');
+          blank.className = 'spacer';
+          return blank;
+        }
+        const button = document.createElement('button');
+        button.textContent = el.s;
+        button.title = `${el.n} (Z = ${el.z})`;
+        button.setAttribute('aria-pressed', el.z === selectedZ);
+        button.style.background = shade ? shadeColor(el[key], key) : (CATEGORY_COLORS[el.cat] || '#e5e7eb');
+        if (shade && el[key] != null) {
+          const vals = propertyValues(key);
+          const t = (el[key] - Math.min(...vals)) / ((Math.max(...vals) - Math.min(...vals)) || 1);
+          button.style.color = t > 0.55 ? 'white' : '#1f2937';
+        }
+        button.addEventListener('click', () => selectElement(el.z));
+        return button;
+      };
+      
+      for (let p = 1; p <= 7; p++) {
+        for (let g = 1; g <= 18; g++) {
+          table.appendChild(cell(ELEMENTS.find(e => e.p === p && e.g === g)));
+        }
+      }
+      // The f-block, pulled out underneath as textbooks draw it
+      [6, 7].forEach(p => {
+        for (let i = 0; i < 3; i++) table.appendChild(cell(null));
+        fBlock.filter(e => e.p === p).forEach(e => table.appendChild(cell(e)));
+        table.appendChild(cell(null));
+      });
+      
+      const legend = $('ptableLegend');
+      if (shade) {
+        const vals = propertyValues(key);
+        const meta = PROPERTY_META[key];
+        legend.innerHTML = `<span>${meta.label}:</span>
+          <span><span class="swatch" style="background:${shadeColor(Math.min(...vals), key)}"></span>${fmt(Math.min(...vals))} ${meta.unit}</span>
+          <span><span class="swatch" style="background:${shadeColor(Math.max(...vals), key)}"></span>${fmt(Math.max(...vals))} ${meta.unit}</span>
+          <span><span class="swatch" style="background:#e5e7eb"></span>no data</span>`;
+      } else {
+        legend.innerHTML = Object.entries(CATEGORY_COLORS)
+          .map(([name, c]) => `<span><span class="swatch" style="background:${c}"></span>${name}</span>`).join('');
+      }
+    }
+    
+    function selectElement(z) {
+      selectedZ = z;
+      const el = byZ.get(z);
+      const key = $('trendProperty').value;
+      
+      $('elSymbol').textContent = el.s;
+      $('elName').textContent = el.n;
+      $('elMeta').textContent = `Z = ${el.z} · period ${el.p} · ${el.g ? 'group ' + el.g : el.cat.toLowerCase() + ' (f-block)'} · ${el.b}-block`;
+      $('elRadius').textContent = el.r ?? '—';
+      $('elIE').textContent = el.i ?? '—';
+      $('elEN').textContent = el.x ?? '—';
+      $('elMass').textContent = el.m ?? '—';
+      
+      document.querySelectorAll('#ptable button').forEach(b => {
+        b.setAttribute('aria-pressed', b.textContent === el.s);
+      });
+      
+      const meta = PROPERTY_META[key];
+      const point = e => ({ x: e.z, y: e[key], label: e.s });
+      
+      // Across the period
+      const period = ELEMENTS.filter(e => e.p === el.p && e[key] != null).sort((a, b) => a.z - b.z);
+      drawChart($('periodPlot'), {
+        series: [{ points: period.map(point), kind: 'bar', color: '#667eea' }],
+        xTickLabels: true, yZero: key !== 'x', yLabel: meta.axis,
+        title: `Period ${el.p}: ${meta.label.toLowerCase()}`,
+        highlight: el[key] != null ? point(el) : null
+      });
+      
+      // Down the group, or along the f-block series for an f-block element
+      const group = el.g
+        ? ELEMENTS.filter(e => e.g === el.g && e[key] != null).sort((a, b) => a.p - b.p)
+        : ELEMENTS.filter(e => e.g == null && e.p === el.p && e[key] != null).sort((a, b) => a.z - b.z);
+      drawChart($('groupPlot'), {
+        series: [{ points: group.map(point), kind: 'bar', color: '#764ba2' }],
+        xTickLabels: true, yZero: key !== 'x', yLabel: meta.axis,
+        title: el.g ? `Group ${el.g}: ${meta.label.toLowerCase()}` : `${el.cat}: ${meta.label.toLowerCase()}`,
+        highlight: el[key] != null ? point(el) : null
+      });
+      
+      const notes = {
+        r: 'Radius falls across a period because every added proton pulls the same outer shell in tighter, and grows down a group because each new row adds a shell. The jump from the end of one period to the start of the next is the biggest single change in the whole table.',
+        i: 'Ionization energy rises across a period as the nucleus grips harder, and falls down a group as the outer electron sits further out and is screened by more inner shells. The dips at group 13 and group 16 are the two exceptions worth memorising: group 13 starts a new p subshell, and group 16 pays for the first electron pair in one p orbital.',
+        x: 'Electronegativity follows ionization energy closely — fluorine is the maximum at 3.98, and it falls toward the bottom left. It is undefined for most noble gases, which is why those cells are blank.',
+        m: 'Mass climbs almost monotonically with atomic number. The famous exceptions where mass order and atomic number disagree are Ar/K, Co/Ni and Te/I, which is exactly why Mendeleev had to order by chemistry rather than by mass.'
+      };
+      $('trendNote').textContent = notes[key];
+    }
+    
+    $('trendProperty').addEventListener('change', () => { buildPeriodicTable(); selectElement(selectedZ); });
+    $('shadeTable').addEventListener('change', buildPeriodicTable);
+    buildPeriodicTable();
+    selectElement(6);
+    
+    // ---------- 2. Gas laws ----------
+    
+    const R_LATM = 0.0820573;   // L·atm/(mol·K)
+    const R_SI = 8.31446;       // J/(mol·K)
+    
+    // a in L²·atm/mol², b in L/mol, M in g/mol
+    const GASES = {
+      He:  { name: 'helium',          M: 4.003,  a: 0.0341, b: 0.0237 },
+      N2:  { name: 'nitrogen',        M: 28.014, a: 1.39,   b: 0.0391 },
+      O2:  { name: 'oxygen',          M: 31.998, a: 1.36,   b: 0.0318 },
+      CO2: { name: 'carbon dioxide',  M: 44.009, a: 3.59,   b: 0.0427 },
+      CH4: { name: 'methane',         M: 16.043, a: 2.25,   b: 0.0428 },
+      H2O: { name: 'water vapour',    M: 18.015, a: 5.46,   b: 0.0305 }
+    };
+    
+    const gasInputs = { P: $('gasP'), V: $('gasV'), T: $('gasT'), n: $('gasN') };
+    const gasLabels = { P: $('gasPLabel'), V: $('gasVLabel'), T: $('gasTLabel'), n: $('gasNLabel') };
+    const gasUnits = { P: 'atm', V: 'L', T: 'K', n: 'mol' };
+    const gasNames = { P: 'Pressure', V: 'Volume', T: 'Temperature', n: 'Moles' };
+    let gasState = { P: 1, V: 22.4, T: 273, n: 1 };
+    let particles = [];
+    
+    function readGasState() {
+      const solveFor = $('gasSolveFor').value;
+      const s = {};
+      for (const key of ['P', 'V', 'T', 'n']) s[key] = parseFloat(gasInputs[key].value);
+      
+      // The solved quantity comes from PV = nRT, not from its slider
+      if (solveFor === 'P') s.P = s.n * R_LATM * s.T / s.V;
+      if (solveFor === 'V') s.V = s.n * R_LATM * s.T / s.P;
+      if (solveFor === 'T') s.T = s.P * s.V / (s.n * R_LATM);
+      if (solveFor === 'n') s.n = s.P * s.V / (R_LATM * s.T);
+      
+      gasState = s;
+      
+      for (const key of ['P', 'V', 'T', 'n']) {
+        const solved = key === solveFor;
+        gasInputs[key].disabled = solved;
+        gasInputs[key].parentElement.style.opacity = solved ? 0.55 : 1;
+        const digits = key === 'T' ? 0 : 2;
+        gasLabels[key].textContent = s[key].toFixed(digits);
+      }
+      
+      $('gasSolvedLabel').textContent = gasNames[solveFor];
+      $('gasSolved').textContent = `${fmt(s[solveFor], 4)} ${gasUnits[solveFor]}`;
+      
+      const warn = [];
+      if (solveFor !== 'V' && s.V > 60) warn.push('volume is off the slider scale');
+      if (solveFor === 'T' && s.T > 2000) warn.push('that temperature is far outside the range where this gas stays a gas');
+      $('gasWarn').textContent = warn.length ? 'Note: ' + warn.join('; ') + '.' : '';
+      
+      updateGasReadouts();
+      drawSpeedDistribution();
+    }
+    
+    function updateGasReadouts() {
+      const gas = GASES[$('gasSpecies').value];
+      const { P, V, T, n } = gasState;
+      const vrms = Math.sqrt(3 * R_SI * T / (gas.M / 1000));
+      const pVdw = n * R_LATM * T / (V - n * gas.b) - gas.a * n * n / (V * V);
+      const z = pVdw * V / (n * R_LATM * T);
+      
+      $('gasVrms').textContent = Math.round(vrms);
+      $('gasDensity').textContent = fmt(n * gas.M / V, 3);
+      $('gasVdw').textContent = V - n * gas.b > 0 ? fmt(pVdw, 4) : '—';
+      $('gasZ').textContent = V - n * gas.b > 0 ? z.toFixed(3) : '—';
+      
+      const deviation = (z - 1) * 100;
+      const molarV = V / n;
+      $('gasNote').textContent =
+        `At ${fmt(molarV, 3)} L/mol the ideal gas law is off by about ${Math.abs(deviation).toFixed(1)}% for ${gas.name}: ` +
+        (Math.abs(deviation) < 1
+          ? 'close enough that the ideal law is the right tool here. Gases behave ideally when they are dilute and warm.'
+          : deviation < 0
+            ? 'the real pressure is lower, because attraction between molecules pulls them away from the walls. This is the a term, and it dominates at moderate pressure.'
+            : 'the real pressure is higher, because the molecules take up a sizeable share of the container. This is the b term, and it dominates once the gas is squeezed.');
+    }
+    
+    // Inverse-transform sampling is awkward for Maxwell–Boltzmann, so take three
+    // normal velocity components (Box–Muller) and use their magnitude.
+    function sampleSpeed(vrms) {
+      const sigma = vrms / Math.sqrt(3);
+      const normal = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+      return Math.hypot(normal(), normal(), normal()) * sigma;
+    }
+    
+    function reseedParticles() {
+      const gas = GASES[$('gasSpecies').value];
+      const vrms = Math.sqrt(3 * R_SI * gasState.T / (gas.M / 1000));
+      const count = Math.max(5, Math.min(130, Math.round(gasState.n * 26)));
+      particles = Array.from({ length: count }, () => {
+        const speed = sampleSpeed(vrms) * 0.2;   // m/s to px/s, purely for visibility
+        const angle = Math.random() * 2 * Math.PI;
+        return { x: Math.random(), y: Math.random(), vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+      });
+    }
+    
+    let lastFrame = performance.now();
+    function drawGas(now) {
+      const { ctx, w, h } = surface($('gasCanvas'));
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      
+      const margin = 18;
+      const boxH = h - 2 * margin;
+      const fullW = w - 2 * margin - 26;
+      const boxW = Math.max(24, fullW * Math.min(1, gasState.V / 60));
+      
+      // Cylinder, piston and the gas inside it
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(margin, margin, fullW + 26, boxH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(margin, margin, fullW + 26, boxH);
+      ctx.fillStyle = '#eef2ff';
+      ctx.fillRect(margin, margin, boxW, boxH);
+      ctx.strokeStyle = '#4338ca';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(margin, margin, boxW, boxH);
+      ctx.fillStyle = '#4338ca';
+      ctx.fillRect(margin + boxW, margin, 10, boxH);
+      ctx.fillRect(margin + boxW + 10, margin + boxH / 2 - 4, 26, 8);
+      
+      // Particles, in box-relative coordinates so resizing never strands one
+      ctx.fillStyle = '#1e3a8a';
+      particles.forEach(p => {
+        p.x += p.vx * dt / boxW;
+        p.y += p.vy * dt / boxH;
+        if (p.x < 0) { p.x = -p.x; p.vx = -p.vx; }
+        if (p.x > 1) { p.x = 2 - p.x; p.vx = -p.vx; }
+        if (p.y < 0) { p.y = -p.y; p.vy = -p.vy; }
+        if (p.y > 1) { p.y = 2 - p.y; p.vy = -p.vy; }
+        ctx.beginPath();
+        ctx.arc(margin + p.x * boxW, margin + p.y * boxH, 3, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+      
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`${particles.length} particles · ${gasState.V.toFixed(1)} L · ${gasState.T.toFixed(0)} K`, margin + 6, margin - 14);
+      
+      requestAnimationFrame(drawGas);
+    }
+    
+    function drawSpeedDistribution() {
+      const gas = GASES[$('gasSpecies').value];
+      const M = gas.M / 1000;
+      const T = gasState.T;
+      const vrms = Math.sqrt(3 * R_SI * T / M);
+      const vmp = Math.sqrt(2 * R_SI * T / M);
+      const vavg = Math.sqrt(8 * R_SI * T / (Math.PI * M));
+      const vMax = vrms * 2.6;
+      
+      const f = v => 4 * Math.PI * Math.pow(M / (2 * Math.PI * R_SI * T), 1.5) * v * v * Math.exp(-M * v * v / (2 * R_SI * T));
+      const points = Array.from({ length: 160 }, (_, i) => {
+        const v = vMax * i / 159;
+        return { x: v, y: f(v) };
+      });
+      
+      const chart = drawChart($('speedPlot'), {
+        series: [{ points, kind: 'line', color: '#667eea' }],
+        xLabel: 'speed (m/s)', yMin: 0, yPad: false,
+        title: `${gas.name} at ${T.toFixed(0)} K`
+      });
+      
+      if (!chart) return;
+      const { ctx, X, Y, pad, plotH } = chart;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [[vmp, 'v_mp', '#059669', 2, 'right'], [vavg, 'v_avg', '#d97706', 16, 'center'], [vrms, 'v_rms', '#e53e3e', 30, 'left']]
+        .forEach(([v, label, color, offset, align]) => {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(X(v), pad.top);
+        ctx.lineTo(X(v), pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.textAlign = align;
+        const nudge = align === 'right' ? -4 : align === 'left' ? 4 : 0;
+        ctx.fillText(`${label} ${Math.round(v)}`, X(v) + nudge, pad.top + offset);
+      });
+    }
+    
+    Object.values(gasInputs).forEach(input => input.addEventListener('input', () => {
+      readGasState();
+      reseedParticles();
+    }));
+    $('gasSolveFor').addEventListener('change', readGasState);
+    $('gasSpecies').addEventListener('change', () => {
+      updateGasReadouts();
+      drawSpeedDistribution();
+      reseedParticles();
+    });
+    
+    readGasState();
+    reseedParticles();
+    requestAnimationFrame(drawGas);
+    
+    // ---------- 3. Equilibrium ----------
+    
+    // v = stoichiometric coefficient, negative for reactants.
+    // K values are the concentration constants at the temperature shown; edit K for your own problem.
+    const EQ_REACTIONS = {
+      hi: {
+        label: 'H₂ + I₂ ⇌ 2 HI', K: 54.3, T0: 698, dH: -9.4,
+        species: [{ s: 'H₂', v: -1, c0: 1 }, { s: 'I₂', v: -1, c0: 1 }, { s: 'HI', v: 2, c0: 0 }]
+      },
+      n2o4: {
+        label: 'N₂O₄ ⇌ 2 NO₂', K: 4.63e-3, T0: 298, dH: 57.2,
+        species: [{ s: 'N₂O₄', v: -1, c0: 0.1 }, { s: 'NO₂', v: 2, c0: 0 }]
+      },
+      haber: {
+        label: 'N₂ + 3 H₂ ⇌ 2 NH₃', K: 9.6, T0: 573, dH: -92.2,
+        species: [{ s: 'N₂', v: -1, c0: 1 }, { s: 'H₂', v: -3, c0: 3 }, { s: 'NH₃', v: 2, c0: 0 }]
+      },
+      ester: {
+        label: 'CH₃COOH + C₂H₅OH ⇌ ester + H₂O', K: 4, T0: 298, dH: -2,
+        species: [{ s: 'CH₃COOH', v: -1, c0: 1 }, { s: 'C₂H₅OH', v: -1, c0: 1 },
+                  { s: 'ester', v: 1, c0: 0 }, { s: 'H₂O', v: 1, c0: 0 }]
+      }
+    };
+    
+    let eq = { key: 'hi', T: 698, K: 54.3, pre: [], post: [], shown: [], extent: 0 };
+    
+    const reactionOf = () => EQ_REACTIONS[eq.key];
+    const deltaN = () => reactionOf().species.reduce((sum, sp) => sum + sp.v, 0);
+    
+    const quotient = (conc) => reactionOf().species.reduce((q, sp, i) => q * Math.pow(conc[i], sp.v), 1);
+    
+    // Solve Q(x) = K for the extent of reaction x by bisection.
+    // Q is strictly increasing in x, so a sign change brackets the single root.
+    function solveExtent(conc, K) {
+      const species = reactionOf().species;
+      let lo = -Infinity, hi = Infinity;
+      species.forEach((sp, i) => {
+        const limit = -conc[i] / sp.v;         // the x that would drive this species to zero
+        if (sp.v > 0) lo = Math.max(lo, limit);   // products cap how far left it can run
+        else hi = Math.min(hi, limit);            // reactants cap how far right it can run
+      });
+      if (!isFinite(lo)) lo = -1e3;
+      if (!isFinite(hi)) hi = 1e3;
+      const span = hi - lo;
+      if (span <= 0) return 0;
+      
+      const logQ = x => species.reduce((sum, sp, i) => sum + sp.v * Math.log(Math.max(conc[i] + sp.v * x, 1e-300)), 0);
+      const target = Math.log(K);
+      let a = lo + span * 1e-9, b = hi - span * 1e-9;
+      if (logQ(a) > target) return a;
+      if (logQ(b) < target) return b;
+      for (let i = 0; i < 200; i++) {
+        const mid = (a + b) / 2;
+        if (logQ(mid) < target) a = mid; else b = mid;
+      }
+      return (a + b) / 2;
+    }
+    
+    function solveEquilibrium(pre, { note } = {}) {
+      const species = reactionOf().species;
+      const x = solveExtent(pre, eq.K);
+      const post = species.map((sp, i) => Math.max(0, pre[i] + sp.v * x));
+      const Q = quotient(pre);
+      
+      eq.pre = pre; eq.post = post; eq.extent = x;
+      if (!eq.shown.length || eq.shown.length !== post.length) eq.shown = pre.slice();
+      
+      // ICE table
+      $('iceTable').querySelector('tbody').innerHTML = species.map((sp, i) => `
+        <tr>
+          <td>${sp.s} <span style="color:#9ca3af">(${sp.v > 0 ? '+' : ''}${sp.v})</span></td>
+          <td>${fmt(pre[i], 4)}</td>
+          <td>${(sp.v * x) >= 0 ? '+' : '−'}${fmt(Math.abs(sp.v * x), 3)}</td>
+          <td><strong>${fmt(post[i], 4)}</strong></td>
+        </tr>`).join('');
+      
+      $('eqQ').textContent = fmt(Q, 3);
+      const direction = Math.abs(x) < 1e-12 ? 'at equilibrium' : x > 0 ? '→ products' : '← reactants';
+      $('eqShift').textContent = direction;
+      
+      if (note) {
+        $('eqNote').textContent = note + ` Q was ${fmt(Q, 3)} against K = ${fmt(eq.K, 3)}, so the reaction ran ${direction === 'at equilibrium' ? 'nowhere' : direction === '→ products' ? 'forward' : 'backward'} until Q matched K again.`;
+      }
+      
+      animateEq();
+    }
+    
+    let eqAnimating = false;
+    function animateEq() {
+      if (eqAnimating) return;
+      eqAnimating = true;
+      const step = () => {
+        let moving = false;
+        eq.shown = eq.shown.map((v, i) => {
+          const target = eq.post[i];
+          if (Math.abs(target - v) < Math.max(1e-9, target * 1e-4)) return target;
+          moving = true;
+          return v + (target - v) * 0.12;
+        });
+        drawEq();
+        if (moving) requestAnimationFrame(step); else eqAnimating = false;
+      };
+      step();
+    }
+    
+    function drawEq() {
+      const species = reactionOf().species;
+      drawChart($('eqCanvas'), {
+        series: [{
+          kind: 'bar',
+          points: species.map((sp, i) => ({
+            x: i, y: eq.shown[i], label: sp.s,
+            color: sp.v < 0 ? '#667eea' : '#059669'
+          }))
+        }],
+        xTickLabels: true, yZero: true, yLabel: 'concentration (M)',
+        title: `${reactionOf().label}  ·  K = ${fmt(eq.K, 3)} at ${eq.T.toFixed(0)} K`
+      });
+    }
+    
+    function buildInitialInputs() {
+      const row = $('eqInitialRow');
+      row.innerHTML = '';
+      reactionOf().species.forEach((sp, i) => {
+        const label = document.createElement('label');
+        label.className = 'stack';
+        label.style.flex = '0 1 8.5rem';
+        label.innerHTML = `<strong>[${sp.s}]₀</strong>`;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.step = 'any';
+        input.min = '0';
+        input.value = sp.c0;
+        input.dataset.index = i;
+        input.addEventListener('change', startFromInputs);
+        label.appendChild(input);
+        row.appendChild(label);
+      });
+    }
+    
+    function readInitial() {
+      return [...$('eqInitialRow').querySelectorAll('input')]
+        .map(input => Math.max(0, parseFloat(input.value) || 0));
+    }
+    
+    function startFromInputs() {
+      eq.shown = [];
+      solveEquilibrium(readInitial(), { note: 'Solved from your starting concentrations.' });
+    }
+    
+    function loadReaction(key) {
+      eq.key = key;
+      eq.K = EQ_REACTIONS[key].K;
+      eq.T = EQ_REACTIONS[key].T0;
+      $('eqK').value = eq.K;
+      buildInitialInputs();
+      startFromInputs();
+    }
+    
+    const STRESS_NOTES = {
+      addReactant: 'Added 0.50 M of the first reactant.',
+      addProduct: 'Added 0.50 M of the first product.',
+      compress: 'Halved the volume, which doubles every concentration at once.',
+      expand: 'Doubled the volume, which halves every concentration at once.',
+      heat: 'Raised the temperature by 100 K, which changes K itself through the van \u2019t Hoff equation.',
+      cool: 'Lowered the temperature by 100 K, which changes K itself through the van \u2019t Hoff equation.'
+    };
+    
+    function applyStress(kind) {
+      const species = reactionOf().species;
+      let pre = eq.post.slice();
+      let note = STRESS_NOTES[kind];
+      
+      if (kind === 'addReactant') {
+        pre[species.findIndex(sp => sp.v < 0)] += 0.5;
+      } else if (kind === 'addProduct') {
+        pre[species.findIndex(sp => sp.v > 0)] += 0.5;
+      } else if (kind === 'compress' || kind === 'expand') {
+        const factor = kind === 'compress' ? 2 : 0.5;
+        pre = pre.map(c => c * factor);
+        const dn = deltaN();
+        note += dn === 0
+          ? ' With equal numbers of molecules on both sides, Q is unchanged and nothing shifts — the one case where squeezing a reaction does nothing.'
+          : ` There are ${dn > 0 ? 'more' : 'fewer'} gas molecules on the product side, so the squeeze pushes it toward the ${((kind === 'compress') === (dn > 0)) ? 'reactants' : 'products'}, the side with fewer molecules.`;
+      } else if (kind === 'heat' || kind === 'cool') {
+        const dH = reactionOf().dH * 1000;        // J/mol
+        const T2 = Math.max(100, eq.T + (kind === 'heat' ? 100 : -100));
+        eq.K = eq.K * Math.exp(-dH / R_SI * (1 / T2 - 1 / eq.T));
+        eq.T = T2;
+        $('eqK').value = Number(eq.K.toPrecision(4));
+        note += reactionOf().dH < 0
+          ? ` This reaction is exothermic, so heating lowers K: K is now ${fmt(eq.K, 3)}.`
+          : ` This reaction is endothermic, so heating raises K: K is now ${fmt(eq.K, 3)}.`;
+      }
+      
+      solveEquilibrium(pre, { note });
+    }
+    
+    $('eqReaction').addEventListener('change', e => loadReaction(e.target.value));
+    $('eqK').addEventListener('change', e => {
+      const value = parseFloat(e.target.value);
+      if (!(value > 0)) { e.target.value = eq.K; return; }
+      eq.K = value;
+      solveEquilibrium(eq.pre, { note: 'Recalculated with your value of K.' });
+    });
+    $('eqReset').addEventListener('click', () => loadReaction(eq.key));
+    document.querySelectorAll('[data-stress]').forEach(button =>
+      button.addEventListener('click', () => applyStress(button.dataset.stress)));
+    
+    loadReaction('hi');
+    
+    // ---------- 4. Acid–base titration ----------
+    
+    const KW = 1e-14;          // at 25 °C
+    const ANALYTE_VOLUME = 25; // mL, fixed
+    
+    const INDICATORS = {
+      none:            { name: 'none',            low: null, high: null, acidColor: null, baseColor: null },
+      methylOrange:    { name: 'methyl orange',   low: 3.1, high: 4.4,  acidColor: '#dc2626', baseColor: '#facc15' },
+      bromothymol:     { name: 'bromothymol blue', low: 6.0, high: 7.6, acidColor: '#facc15', baseColor: '#2563eb' },
+      phenolphthalein: { name: 'phenolphthalein', low: 8.3, high: 10.0, acidColor: '#f8fafc', baseColor: '#db2777' }
+    };
+    
+    function titrationSetup() {
+      const mode = $('titrantType').value;
+      const pK = parseFloat($('titrantPka').value);
+      return {
+        mode,
+        Ca: parseFloat($('titCa').value),
+        Cb: parseFloat($('titCb').value),
+        Ka: mode === 'weakBase' ? KW / Math.pow(10, -pK) : Math.pow(10, -pK)
+      };
+    }
+    
+    // Charge balance, written so that f increases with [H+]. One equation covers the
+    // whole curve, so the buffer region and the equivalence point need no special cases.
+    function chargeImbalance(H, Vb, setup) {
+      const { mode, Ca, Cb, Ka } = setup;
+      const dilution = ANALYTE_VOLUME + Vb;
+      const analyte = Ca * ANALYTE_VOLUME / dilution;
+      const titrant = Cb * Vb / dilution;
+      const OH = KW / H;
+      
+      if (mode === 'strongAcid') return H + titrant - OH - analyte;
+      if (mode === 'weakAcid')   return H + titrant - OH - analyte * Ka / (Ka + H);
+      // weak base titrated with strong acid; Ka here is that of the conjugate acid BH+
+      return H + analyte * H / (H + Ka) - OH - titrant;
+    }
+    
+    function phAt(Vb, setup) {
+      let lo = -2, hi = 16;   // pH bracket, wide enough for any concentration on the sliders
+      for (let i = 0; i < 80; i++) {
+        const mid = (lo + hi) / 2;
+        if (chargeImbalance(Math.pow(10, -mid), Vb, setup) > 0) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    
+    function drawBeaker(pH, Vb) {
+      const { ctx, w, h } = surface($('beakerCanvas'));
+      const indicator = INDICATORS[$('titIndicator').value];
+      const left = 40, right = w - 40, bottom = h - 24, top = 24;
+      const fillFraction = Math.min(1, (ANALYTE_VOLUME + Vb) / 80);
+      const level = bottom - (bottom - top) * fillFraction;
+      
+      let color = '#dbeafe';
+      if (indicator.low != null) {
+        if (pH <= indicator.low) color = indicator.acidColor;
+        else if (pH >= indicator.high) color = indicator.baseColor;
+        else {
+          // mid-transition: blend the two forms by how far through the range the pH is
+          const t = (pH - indicator.low) / (indicator.high - indicator.low);
+          const parse = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+          const from = parse(indicator.acidColor), to = parse(indicator.baseColor);
+          color = `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * t)).join(',')})`;
+        }
+      }
+      
+      ctx.fillStyle = color;
+      ctx.fillRect(left, level, right - left, bottom - level);
+      // a surface line, so a colourless solution still reads as liquid
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(left, level);
+      ctx.lineTo(right, level);
+      ctx.stroke();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(left, top - 8);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(right, bottom);
+      ctx.lineTo(right, top - 8);
+      ctx.stroke();
+      
+      // the drip from the burette
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(w / 2 - 2, 0, 4, 14);
+      if (Vb > 0) {
+        ctx.beginPath();
+        ctx.arc(w / 2, 18 + ((performance.now() / 6) % Math.max(10, level - 24)), 3.5, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`${(ANALYTE_VOLUME + Vb).toFixed(1)} mL`, w / 2, h - 6);
+    }
+    
+    function updateTitration() {
+      const setup = titrationSetup();
+      const Vb = parseFloat($('titVb').value);
+      const equivalence = setup.Ca * ANALYTE_VOLUME / setup.Cb;
+      const pH = phAt(Vb, setup);
+      const indicator = INDICATORS[$('titIndicator').value];
+      
+      $('titCaLabel').textContent = setup.Ca.toFixed(3);
+      $('titCbLabel').textContent = setup.Cb.toFixed(3);
+      $('titVbLabel').textContent = Vb.toFixed(1);
+      $('titPh').textContent = pH.toFixed(2);
+      $('titEquiv').textContent = equivalence.toFixed(2);
+      $('titEquivPh').textContent = phAt(equivalence, setup).toFixed(2);
+      
+      const isAcid = setup.mode !== 'weakBase';
+      const fraction = Vb / equivalence;
+      let region;
+      if (Vb === 0) region = 'start';
+      else if (Math.abs(fraction - 1) < 0.004) region = 'equivalence';
+      else if (fraction < 1) region = setup.mode === 'strongAcid' ? 'excess acid' : 'buffer region';
+      else region = isAcid ? 'excess base' : 'excess acid';
+      $('titRegion').textContent = region;
+      $('titRegion').style.fontSize = '1.1rem';
+      
+      // The curve
+      const points = [];
+      for (let i = 0; i <= 320; i++) {
+        const v = 50 * i / 320;
+        points.push({ x: v, y: phAt(v, setup) });
+      }
+      
+      const chart = drawChart($('titrationCanvas'), {
+        series: [{ points, kind: 'line', color: '#667eea' }],
+        xLabel: 'titrant added (mL)', yLabel: 'pH',
+        yMin: 0, yMax: 14, yPad: false, xMin: 0, xMax: 50,
+        highlight: { x: Vb, y: pH },
+        title: `${setup.Ca.toFixed(3)} M ${isAcid ? 'acid' : 'base'} titrated with ${setup.Cb.toFixed(3)} M ${isAcid ? 'NaOH' : 'HCl'}`
+      });
+      
+      if (chart) {
+        const { ctx, X, Y, pad, plotW, plotH } = chart;
+        
+        // indicator transition band
+        if (indicator.low != null) {
+          ctx.fillStyle = 'rgba(219, 39, 119, 0.10)';
+          ctx.fillRect(pad.left, Y(indicator.high), plotW, Y(indicator.low) - Y(indicator.high));
+          ctx.fillStyle = '#9d174d';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(indicator.name, pad.left + plotW - 6, (Y(indicator.high) + Y(indicator.low)) / 2);
+        }
+        
+        // equivalence and half-equivalence
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#e53e3e';
+        ctx.beginPath();
+        ctx.moveTo(X(equivalence), pad.top);
+        ctx.lineTo(X(equivalence), pad.top + plotH);
+        ctx.stroke();
+        if (setup.mode !== 'strongAcid') {
+          ctx.strokeStyle = '#059669';
+          ctx.beginPath();
+          ctx.moveTo(X(equivalence / 2), pad.top);
+          ctx.lineTo(X(equivalence / 2), pad.top + plotH);
+          ctx.stroke();
+          ctx.fillStyle = '#059669';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('half-equivalence', X(equivalence / 2) + 4, pad.top + 4);
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e53e3e';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`equivalence ${equivalence.toFixed(1)} mL`, X(equivalence) + 4, pad.top + plotH - 4);
+      }
+      
+      drawBeaker(pH, Vb);
+      
+      // The note
+      const equivalencePh = phAt(equivalence, setup);
+      const pKa = -Math.log10(setup.Ka);
+      const halfPh = phAt(equivalence / 2, setup);
+      let note;
+      if (setup.mode === 'strongAcid') {
+        note = `A strong acid with a strong base gives pH 7.00 at equivalence, because the only species left are spectator ions and water. The curve is almost flat until the last fraction of a millilitre, which is why you can use almost any indicator that changes in the steep part.`;
+      } else if (setup.mode === 'weakAcid') {
+        note = `At half-equivalence the pH is ${halfPh.toFixed(2)} and pKa is ${pKa.toFixed(2)} — they match, which is the fastest way to read a pKa off a curve. Equivalence lands at pH ${equivalencePh.toFixed(2)}, above 7, because the conjugate base left in solution is itself a weak base.`;
+      } else {
+        note = `At half-equivalence the pH is ${halfPh.toFixed(2)}, matching the pKa of the conjugate acid (${pKa.toFixed(2)}). Equivalence lands at pH ${equivalencePh.toFixed(2)}, below 7, because what remains is the conjugate acid of the base.`;
+      }
+      if (indicator.low != null) {
+        const good = equivalencePh >= indicator.low && equivalencePh <= indicator.high;
+        note += ` ${indicator.name.charAt(0).toUpperCase() + indicator.name.slice(1)} changes between pH ${indicator.low} and ${indicator.high}, which ${good ? 'brackets this equivalence pH, so it is a sound choice here' : 'misses this equivalence pH — you would stop the titration at the wrong volume'}.`;
+      }
+      $('titNote').textContent = note;
+    }
+    
+    ['titrantType', 'titrantPka', 'titCa', 'titCb', 'titVb', 'titIndicator'].forEach(id =>
+      $(id).addEventListener('input', updateTitration));
+    $('titrantType').addEventListener('change', () => {
+      const mode = $('titrantType').value;
+      $('titrantPka').disabled = mode === 'strongAcid';
+      $('titrantPka').value = mode === 'weakBase' ? 4.75 : 4.76;
+      updateTitration();
+    });
+    updateTitration();
+    setInterval(() => {
+      if (parseFloat($('titVb').value) > 0) drawBeaker(phAt(parseFloat($('titVb').value), titrationSetup()), parseFloat($('titVb').value));
+    }, 60);
+    
+    // ---------- 5. Thermochemistry and kinetics ----------
+    
+    document.querySelectorAll('#tkTabs button').forEach(button => {
+      button.addEventListener('click', () => {
+        const tab = button.dataset.tab;
+        document.querySelectorAll('#tkTabs button').forEach(b =>
+          b.setAttribute('aria-pressed', b === button));
+        $('tkEnergy').style.display = tab === 'energy' ? 'flex' : 'none';
+        $('tkRate').style.display = tab === 'rate' ? 'flex' : 'none';
+        $('tkArrhenius').style.display = tab === 'arrhenius' ? 'flex' : 'none';
+        if (tab === 'energy') drawEnergyDiagram();
+        if (tab === 'rate') drawRatePlot();
+        if (tab === 'arrhenius') drawArrhenius();
+      });
+    });
+    
+    function drawEnergyDiagram() {
+      let dH = parseFloat($('dhSlider').value);
+      let Ea = parseFloat($('eaSlider').value);
+      
+      // A forward barrier below ΔH would mean a negative reverse barrier, so hold Ea above it
+      let clamped = false;
+      if (Ea < dH + 5) { Ea = dH + 5; $('eaSlider').value = Ea; clamped = true; }
+      
+      $('dhLabel').textContent = (dH < 0 ? '−' : '+') + Math.abs(dH);
+      $('eaLabel').textContent = Ea;
+      $('eaReverse').textContent = (Ea - dH).toFixed(0);
+      $('thermLabel').textContent = dH < 0 ? 'exothermic' : dH > 0 ? 'endothermic' : 'thermoneutral';
+      
+      const { ctx, w, h } = surface($('energyCanvas'));
+      const pad = { left: 58, right: 18, top: 22, bottom: 38 };
+      const plotW = w - pad.left - pad.right, plotH = h - pad.top - pad.bottom;
+      const showCatalyst = $('showCatalyst').checked;
+      const catalysedEa = Math.max(dH + 3, Ea * 0.55);
+      
+      const top = Math.max(Ea, showCatalyst ? catalysedEa : 0) + 30;
+      const bottom = Math.min(0, dH) - 30;
+      const Y = v => pad.top + plotH - (v - bottom) / (top - bottom) * plotH;
+      
+      // axis and zero line
+      ctx.strokeStyle = '#9ca3af';
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(w - pad.right, pad.top + plotH);
+      ctx.stroke();
+      ctx.fillStyle = '#6b7280';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const step = niceStep(top - bottom);
+      for (let v = Math.ceil(bottom / step) * step; v <= top; v += step) {
+        ctx.strokeStyle = v === 0 ? '#d1d5db' : '#f1f2f6';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, Y(v));
+        ctx.lineTo(w - pad.right, Y(v));
+        ctx.stroke();
+        ctx.fillText(v.toFixed(0), pad.left - 6, Y(v));
+      }
+      
+      // reaction path: flat, over the barrier, flat again
+      const path = (barrier, color, dash) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        const x0 = pad.left + 6, x1 = pad.left + plotW * 0.3, x2 = pad.left + plotW * 0.7, x3 = pad.left + plotW - 6;
+        // A cubic with both handles at the same height peaks at (start + end + 6·handle)/8,
+        // so solve for the handle height that puts the peak exactly on the barrier.
+        const handleY = (8 * Y(barrier) - Y(0) - Y(dH)) / 6;
+        ctx.moveTo(x0, Y(0));
+        ctx.lineTo(x1, Y(0));
+        ctx.bezierCurveTo((x1 + x2) / 2, handleY, (x1 + x2) / 2, handleY, x2, Y(dH));
+        ctx.lineTo(x3, Y(dH));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      if (showCatalyst) path(catalysedEa, '#059669', [6, 4]);
+      path(Ea, '#667eea', []);
+      
+      // labels and the two barrier arrows
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#e53e3e';
+      ctx.beginPath();
+      ctx.moveTo(pad.left + plotW * 0.4, Y(0));
+      ctx.lineTo(pad.left + plotW * 0.4, Y(Ea));
+      ctx.moveTo(pad.left + plotW * 0.62, Y(dH));
+      ctx.lineTo(pad.left + plotW * 0.62, Y(Ea));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      ctx.fillStyle = '#1f2937';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('reactants', pad.left + 10, Y(0) - 14);
+      ctx.textAlign = 'right';
+      ctx.fillText('products', w - pad.right - 8, Y(dH) - 14);
+      ctx.fillStyle = '#e53e3e';
+      ctx.textAlign = 'left';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Ea(fwd) ${Ea.toFixed(0)}`, pad.left + plotW * 0.4 - 6, (Y(0) + Y(Ea)) / 2);
+      ctx.textAlign = 'left';
+      ctx.fillText(`Ea(rev) ${(Ea - dH).toFixed(0)}`, pad.left + plotW * 0.62 + 6, (Y(dH) + Y(Ea)) / 2);
+      ctx.fillStyle = '#4b5563';
+      ctx.textAlign = 'center';
+      ctx.fillText('reaction coordinate', pad.left + plotW / 2, h - 12);
+      ctx.save();
+      ctx.translate(14, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('energy (kJ/mol)', 0, 0);
+      ctx.restore();
+      
+      $('energyNote').textContent =
+        `The reverse barrier is always the forward barrier minus ΔH: ${Ea.toFixed(0)} − (${dH.toFixed(0)}) = ${(Ea - dH).toFixed(0)} kJ/mol. ` +
+        (clamped ? 'The forward barrier was raised to keep it above ΔH, since a reaction cannot climb less than the height it ends up at. ' : '') +
+        (showCatalyst
+          ? 'The catalyst lowers both barriers by the same amount, so it speeds the reaction up in both directions and leaves ΔH, and therefore K, untouched. That is the whole point: a catalyst changes the rate, never the position of equilibrium.'
+          : 'Tick the catalysed path to see the one thing a catalyst cannot do.');
+    }
+    
+    ['dhSlider', 'eaSlider'].forEach(id => $(id).addEventListener('input', drawEnergyDiagram));
+    $('showCatalyst').addEventListener('change', drawEnergyDiagram);
+    
+    function drawRatePlot() {
+      const order = Number($('rateOrder').value);
+      const A0 = parseFloat($('a0Slider').value);
+      const k = parseFloat($('kSlider').value);
+      
+      $('a0Label').textContent = A0.toFixed(2);
+      $('kLabel').textContent = k.toFixed(3);
+      
+      const halfLife = order === 0 ? A0 / (2 * k) : order === 1 ? Math.LN2 / k : 1 / (k * A0);
+      const units = ['M/s', 's⁻¹', 'M⁻¹s⁻¹'][order];
+      $('halfLife').textContent = fmt(halfLife, 3);
+      $('kUnits').textContent = units;
+      
+      const concentration = t => order === 0 ? Math.max(0, A0 - k * t)
+        : order === 1 ? A0 * Math.exp(-k * t)
+        : A0 / (1 + A0 * k * t);
+      
+      const tMax = order === 0 ? A0 / k * 1.15 : halfLife * 5;
+      const linear = $('ratePlotType').value === 'linear';
+      const transform = y => order === 0 ? y : order === 1 ? Math.log(y) : 1 / y;
+      
+      const points = [];
+      for (let i = 0; i <= 200; i++) {
+        const t = tMax * i / 200;
+        const c = concentration(t);
+        if (linear && c <= 1e-9) continue;
+        points.push({ x: t, y: linear ? transform(c) : c });
+      }
+      
+      drawChart($('rateCanvas'), {
+        series: [{ points, kind: 'line', color: '#667eea' }],
+        xLabel: 'time (s)',
+        yLabel: linear ? ['[A] (M)', 'ln [A]', '1 / [A] (M⁻¹)'][order] : '[A] (M)',
+        yZero: !linear || order === 0,
+        title: linear
+          ? `${['Zero', 'First', 'Second'][order]} order: ${['[A]', 'ln [A]', '1/[A]'][order]} against t is the straight line`
+          : `${['Zero', 'First', 'Second'][order]} order decay`
+      });
+      
+      $('rateNote').textContent = [
+        `Zero order is the only one where the concentration falls in a straight line, and the only one with a half-life that shrinks as the reaction proceeds — each successive half-life is half as long as the one before. The reaction stops dead when [A] hits zero. Units of k are ${units}.`,
+        `First order is the one with a constant half-life, ${fmt(halfLife, 3)} s here no matter where you start: that is the signature to look for. A plot of ln [A] against t is a straight line of slope −k. Units of k are ${units}.`,
+        `Second order has a half-life that doubles each time, since it depends on the starting concentration. A plot of 1/[A] against t is the straight line, with slope +k. Units of k are ${units}.`
+      ][order];
+    }
+    
+    ['rateOrder', 'ratePlotType', 'a0Slider', 'kSlider'].forEach(id =>
+      $(id).addEventListener('input', drawRatePlot));
+    
+    function drawArrhenius() {
+      const Ea = parseFloat($('arrEa').value) * 1000;   // J/mol
+      const T = parseFloat($('arrT').value);
+      
+      $('arrEaLabel').textContent = (Ea / 1000).toFixed(0);
+      $('arrTLabel').textContent = T.toFixed(0);
+      
+      const relative = temp => Math.exp(-Ea / (R_SI * temp));
+      const ratio = relative(T + 10) / relative(T);
+      
+      $('arrK').textContent = relative(T).toExponential(2);
+      $('arrRatio').textContent = `${ratio.toFixed(2)}×`;
+      
+      const points = [];
+      for (let temp = 250; temp <= 600; temp += 2) {
+        points.push({ x: 1000 / temp, y: Math.log(relative(temp)) });
+      }
+      
+      const chart = drawChart($('arrheniusCanvas'), {
+        series: [{ points, kind: 'line', color: '#667eea' }],
+        xLabel: '1000 / T  (K⁻¹)', yLabel: 'ln (k / A)',
+        highlight: { x: 1000 / T, y: Math.log(relative(T)) },
+        title: `Slope is −Ea/R = ${(-Ea / R_SI).toFixed(0)} K`
+      });
+      
+      if (chart) {
+        const { ctx, X, Y } = chart;
+        ctx.fillStyle = '#e53e3e';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`${T.toFixed(0)} K`, X(1000 / T) + 8, Y(Math.log(relative(T))) - 6);
+      }
+      
+      $('arrNote').textContent =
+        `Raising the temperature from ${T.toFixed(0)} K to ${(T + 10).toFixed(0)} K multiplies the rate constant by ${ratio.toFixed(2)}. ` +
+        `The old rule that "rate doubles every 10 degrees" only holds for a barrier near 50 kJ/mol at around room temperature; ` +
+        (ratio > 2.3 ? 'with a barrier this high the effect is much stronger than doubling.'
+          : ratio < 1.7 ? 'with a barrier this low the reaction is far less sensitive to temperature than the rule suggests.'
+          : 'which is roughly where you are now, so the rule happens to work here.') +
+        ' Note that the plot is linear in 1/T, not in T — that is why a fixed 10 K step matters more at low temperature than at high.';
+    }
+    
+    ['arrEa', 'arrT'].forEach(id => $(id).addEventListener('input', drawArrhenius));
+    
+    drawEnergyDiagram();
+    drawRatePlot();
+    drawArrhenius();
+    
+    // Redraw everything that depends on element width when the window changes size
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        selectElement(selectedZ);
+        drawSpeedDistribution();
+        drawEq();
+        updateTitration();
+        drawEnergyDiagram();
+        drawRatePlot();
+        drawArrhenius();
+      }, 150);
+    });
+  </script>
+</body>
+</html>
