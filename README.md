@@ -1,7 +1,6 @@
 # STEM Learner
 
-Interactive web lessons for undergraduate STEM topics. No build step —
-open `index.html`, or serve the folder with `python3 -m http.server`.
+Interactive web notes for undergraduate STEM topics.
 
 - **Organic Chemistry** (`orgchem.html`) — hybridization, resonance,
   pKa, mechanisms, stereochemistry, molecular properties. Loads
